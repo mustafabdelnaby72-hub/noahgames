@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>تحدي نوح ماركت الطائر الاحترافي</title>
+    <!-- استدعاء المحرك المحدث عبر الـ CDN الرسمي -->
+    <script src="https://jsdelivr.net"></script>
+    <style>
+        body { margin: 0; padding: 0; background: #111; overflow: hidden; touch-action: none; user-select: none; }
+        canvas { display: block; margin: 0 auto; }
+        
+        #endScreen {
+            display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.85); color: white; text-align: center;
+            flex-direction: column; justify-content: center; align-items: center; z-index: 10;
+            font-family: Arial, sans-serif; direction: rtl;
+        }
+        .win-box {
+            background: #222; padding: 30px; border-radius: 15px;
+            border: 2px solid #ffcc00; max-width: 80%; box-shadow: 0 0 20px #ffcc00;
+        }
+        .promo-code {
+            font-size: 28px; font-weight: bold; color: #ffcc00; background: #333;
+            padding: 10px 20px; border-radius: 8px; display: inline-block;
+            margin: 15px 0; border: 1px dashed #ffcc00;
+        }
+        .restart-btn {
+            background: #ffcc00; color: #111; border: none; padding: 12px 30px;
+            font-size: 18px; font-weight: bold; border-radius: 25px; cursor: pointer; margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="endScreen">
+        <div class="win-box">
+            <h2 id="endTitle">🎉 انتهت اللعبة! 🎉</h2>
+            <p id="endMessage"></p>
+            <div id="codeContainer" style="display:none;">
+                <p>ورّي الكود ده للكاشير في السوبر ماركت:</p>
+                <div class="promo-code" id="promoCode">---</div>
+            </div>
+            <br>
+            <button class="restart-btn" onclick="location.reload()">العب تاني</button>
+        </div>
+    </div>
+
+    <script>
+        // تم تصحيح الخيار 'parent' ليصبح مستهدفاً للـ body برمجياً بشكل سليم لمنع الشاشة السوداء
+        const config = {
+            type: Phaser.AUTO,
+            width: window.innerWidth > 450 ? 400 : window.innerWidth,
+            height: window.innerHeight,
+            backgroundColor: '#71c5cf', 
+            physics: {
+                default: 'arcade',
+                arcade: {
+                    gravity: { y: 1100 }, 
+                    debug: false
+                }
+            },
+            scene: { preload: preload, create: create, update: update }
+        };
+
+        const game = new Phaser.Game(config);
+        
+        let player;
+        let pipes;
+        let score = 0;
+        let scoreText;
+        let isGameOver = false;
+
+        function preload() {
+            // تم استبدال الملفات المحلية بروابط إنترنت سحابية وموثقة لضمان تشغيل اللعبة فوراً بدون حظر أمني
+            this.load.image('logo', 'https://phaser.io');
+            this.load.image('pipe', 'https://phaser.io');
+        }
+        function create() {
+            isGameOver = false;
+            score = 0;
+
+            // بناء العصفور/اللوجو بالمنتصف وتأمين الفيزياء
+            player = this.physics.add.sprite(80, this.scale.height / 2, 'logo');
+            player.setCollideWorldBounds(true); 
+
+            pipes = this.physics.add.group();
+
+            // توليد عمود جديد مستقر كل 1.4 ثانية
+            this.time.addEvent({
+                delay: 1400,
+                callback: addPipeRow,
+                callbackScope: this,
+                loop: true
+            });
+
+            scoreText = this.add.text(this.scale.width / 2, 40, '0', {
+                fontSize: '45px',
+                fill: '#fff',
+                fontFamily: 'Arial Black',
+                fontWeight: 'bold'
+            }).setOrigin(0.5);
+
+            // تم ربط اللمس والماوس بحدث الـ Pointerdown القياسي للمحرك
+            this.input.on('pointerdown', jump, this);
+
+            this.physics.add.collider(player, pipes, hitPipe, null, this);
+        }
+
+        function jump() {
+            if (isGameOver) return;
+            player.setVelocityY(-360); // قوة دفع ناعمة للأعلى
+        }
+
+        function addOnePipe(x, y) {
+            let pipe = pipes.create(x, y, 'pipe');
+            pipe.setDisplaySize(60, 40); // تأمين وتثبيت حجم المكعب لعدم حدوث التفاف
+            pipe.body.setAllowGravity(false); 
+            pipe.setVelocityX(-180); // سرعة الحركة الأفقية لليسار
+            pipe.setImmovable(true);
+            
+            pipe.checkWorldBounds = true;
+            pipe.outOfBoundsKill = true;
+        }
+
+        function addPipeRow() {
+            if (isGameOver) return;
+
+            let blockHeight = 40;
+            let totalBlocks = Math.ceil(this.scale.height / blockHeight);
+            
+            // حساب الفجوة الذكية المكونة من 4 كتل فارغة ليمر منها اللاعب على الهاتف
+            let hole = Math.floor(Math.random() * (totalBlocks - 6)) + 1;
+
+            score += 1;
+            scoreText.setText(score - 1);
+
+            for (let i = 0; i < totalBlocks; i++) {
+                if (i !== hole && i !== hole + 1 && i !== hole + 2 && i !== hole + 3) {
+                    addOnePipe(this.scale.width + 40, i * blockHeight + blockHeight / 2);
+                }
+            }
+        }
+
+        function hitPipe() {
+            if (isGameOver) return;
+            isGameOver = true;
+            
+            pipes.setVelocityX(0);
+            player.setTint(0xff0000); 
+
+            let finalScore = Math.max(0, score - 1);
+            document.getElementById('endMessage').innerText = `لقد نجحت في عبور ${finalScore} عقبة برمجية!`;
+            
+            // شرط الفوز بالتحدي الاحترافي الممتع
+            if (finalScore >= 15) {
+                document.getElementById('endTitle').innerText = "🏆 طيار الماركت المحترف! 🏆";
+                const randomNum = Math.floor(1000 + Math.random() * 9000);
+                document.getElementById('promoCode').innerText = `NOAH-PHSR-${randomNum}`;
+                document.getElementById('codeContainer').style.display = 'block';
+            } else {
+                document.getElementById('endTitle').innerText = "💥 اصطدمت العربة! 💥";
+                document.getElementById('endMessage').innerText += "\n محتاج تجمع 15 نقطة لتفوز بكود الخصم المالي.";
+                document.getElementById('codeContainer').style.display = 'none';
+            }
+
+            document.getElementById('endScreen').style.display = 'flex';
+        }
+
+        function update() {
+            // التحقق من خروج اللاعب للأرض أو السقف ينهي المحاولة
+            if (player.y > this.scale.height - 20 || player.y < 10) {
+                hitPipe();
+            }
+        }
+    </script>
+</body>
+</html>

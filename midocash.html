@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>خزنة الحظ - ميدو كاش</title>
+    <style>
+        body {
+            margin: 0; padding: 0;
+            background: #1a1a24;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            min-height: 100vh; user-select: none;
+            overflow: hidden; direction: rtl;
+        }
+        h3 { color: #fff; margin: 10px 0 5px 0; text-align: center; font-size: 20px; }
+        p { color: #aaa; margin: 0 0 25px 0; font-size: 14px; text-align: center; padding: 0 15px; }
+
+        /* حاوية الخزنة والصورة */
+        .safe-container {
+            position: relative;
+            width: 200px; height: 200px;
+            margin-bottom: 30px;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .safe-container img {
+            width: 100%; height: 100%;
+            object-fit: contain;
+            transition: transform 0.3s ease;
+        }
+
+        /* لوحة الأرقام الدائرية الذكية */
+        .keypad {
+            display: grid;
+            grid-template-columns: repeat(2, 70px);
+            grid-gap: 15px;
+            justify-content: center;
+        }
+        .key-btn {
+            width: 70px; height: 70px;
+            background: #2c3e50; color: #fff;
+            border: 2px solid #34495e; border-radius: 50%;
+            font-size: 24px; font-weight: bold; cursor: pointer;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+            display: flex; align-items: center; justify-content: center;
+            transition: background 0.1s, transform 0.1s;
+        }
+        .key-btn:active { transform: scale(0.9); background: #1abc9c; }
+        .key-btn:disabled { background: #444; border-color: #555; cursor: not-allowed; }
+
+        /* واجهة شاشة النهاية */
+        #endScreen {
+            display: none; position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.9); color: white; text-align: center;
+            flex-direction: column; justify-content: center; align-items: center;
+            z-index: 20;
+        }
+        .win-box {
+            background: #222; padding: 30px; border-radius: 15px;
+            border: 2px solid #00ffcc; max-width: 80%;
+            box-shadow: 0 0 20px rgba(0, 255, 204, 0.3);
+        }
+        .promo-code {
+            font-size: 28px; font-weight: bold; color: #00ffcc; background: #333;
+            padding: 10px 20px; border-radius: 8px; display: inline-block;
+            margin: 15px 0; border: 1px dashed #00ffcc; letter-spacing: 1px;
+        }
+        .restart-btn {
+            background: #00ffcc; color: #111; border: none;
+            padding: 12px 30px; font-size: 18px; font-weight: bold;
+            border-radius: 25px; cursor: pointer; margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <h3>💰 خزنة الحظ من ميدو كاش 💰</h3>
+    <p>اختر رقم واحد سري واضغط عليه لمحاولة فتح الخزنة والفوز بجائزتك الفورية!</p>
+
+    <div class="safe-container">
+        <!-- تحتاج لتوفير صورة للخزنة باسم 'safe.png' في مجلد المشروع -->
+        <img id="safeImage" src="safe.png" alt="Mido Cash Safe">
+    </div>
+
+    <div class="keypad">
+        <button class="key-btn" onclick="tryOpenSafe(1)">1</button>
+        <button class="key-btn" onclick="tryOpenSafe(2)">2</button>
+        <button class="key-btn" onclick="tryOpenSafe(3)">3</button>
+        <button class="key-btn" onclick="tryOpenSafe(4)">4</button>
+    </div>
+
+    <div id="endScreen">
+        <div class="win-box">
+            <h2 id="endTitle">🔓 تم فتح الخزنة بنجاح! 🔓</h2>
+            <p id="endMessage">جاري فحص المحتوى المالي...</p>
+            <div id="codeContainer">
+                <p>صوّر الشاشة وورّي الكود لمحل ميدو كاش:</p>
+                <div class="promo-code" id="promoCode">MIDO-CASH</div>
+            </div>
+            <br>
+            <button class="restart-btn" onclick="window.location.href='index.html'">العودة للرئيسية</button>
+        </div>
+    </div>
+    <script>
+        const safeImage = document.getElementById('safeImage');
+        const endScreen = document.getElementById('endScreen');
+        const endTitle = document.getElementById('endTitle');
+        const endMessage = document.getElementById('endMessage');
+        const codeContainer = document.getElementById('codeContainer');
+        const promoCodeElement = document.getElementById('promoCode');
+        const buttons = document.querySelectorAll('.key-btn');
+
+        let isProcessing = false;
+
+        // قائمة جوائز التخفيض والخدمات المالية لمحل ميدو كاش
+        const rewards = [
+            { text: "إعفاء كامل من رسوم التحويل لمرة واحدة!", code: "MIDO-FREE" },
+            { text: "خصم 10 جنيه على أي إكسسوار موبايل متوفر!", code: "MIDO-ACC10" },
+            { text: "خصم 5 جنيه على كروت الشحن أو الشحن الفوري!", code: "MIDO-CASH5" }
+        ];
+
+        // دالة الضغط على الرقم لبدء عملية الفحص برمجياً
+        function tryOpenSafe(selectedNumber) {
+            if (isProcessing) return;
+            isProcessing = true;
+
+            // إيقاف تشغيل الأزرار مؤقتاً أثناء حركة الأنميشن والتفكير
+            buttons.forEach(btn => btn.disabled = true);
+
+            // إحداث حركة اهتزاز للخزنة لمحاكاة الفتح (تأثير بصري حماسي)
+            safeImage.style.transform = "scale(1.1) rotate(5deg)";
+            
+            setTimeout(() => {
+                safeImage.style.transform = "scale(1.1) rotate(-5deg)";
+            }, 150);
+
+            setTimeout(() => {
+                safeImage.style.transform = "scale(1)";
+                
+                // --- نظام الاحتمالات الصارم والذكي لـ ميدو كاش ---
+                // توليد رقم عشوائي بين 1 و 100 لتحديد نسبة الفوز بدقة
+                const chance = Math.floor(Math.random() * 100) + 1;
+                
+                // نسبة الفوز 20% فقط (إذا كان الرقم أقل من أو يساوي 20)
+                // نسبة الخسارة 80% (إذا كان الرقم أكبر من 20)
+                const isWin = chance <= 20;
+
+                showResult(isWin);
+            }, 600); // إظهار النتيجة بعد 600 مللي ثانية من الاهتزاز
+        }
+
+        function showResult(isWin) {
+            if (isWin) {
+                endTitle.innerText = "🔓 فتحت الخزنة بنجاح! 🎉";
+                
+                // اختيار جائزة عشوائية مادية من المصفوفة الفائزة
+                const prize = rewards[Math.floor(Math.random() * rewards.length)];
+                endMessage.innerText = `مبروك! وجدنا داخل الخزنة: ${prize.text}`;
+                
+                const randomNum = Math.floor(1000 + Math.random() * 9000);
+                promoCodeElement.innerText = `${prize.code}-${randomNum}`;
+                codeContainer.style.display = "block";
+            } else {
+                endTitle.innerText = "🔒 الرمز خاطئ.. الخزنة مغلقة! 🔒";
+                endMessage.innerText = "للاسف المحاولة لم تنجح في فتح الخزنة الحديدية هذه المرة.";
+                codeContainer.style.display = "none";
+            }
+
+            endScreen.style.display = "flex";
+        }
+
+        function resetGame() {
+            endScreen.style.display = "none";
+            isProcessing = false;
+            // إعادة تفعيل الأزرار للعميل لمحاولة جديدة
+            buttons.forEach(btn => btn.disabled = false);
+        }
+    </script>
+</body>
+</html>

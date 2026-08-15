@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>بوابة ألعاب ميدو ونوح الموحدة</title>
+    <style>
+        body {
+            margin: 0; padding: 0;
+            background: #11141a;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            min-height: 100vh; user-select: none;
+            overflow: hidden; direction: rtl;
+        }
+        h2 { color: #fff; margin: 15px 0 5px 0; text-align: center; font-size: 22px; }
+        p { color: #aaa; margin: 0 0 25px 0; font-size: 14px; text-align: center; padding: 0 15px; }
+
+        /* حاوية الأزرار الكبرى للمشاريع */
+        .hub-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            width: 90%;
+            max-width: 340px;
+        }
+
+        /* تصميم كرت وتأثير كل مشروع */
+        .hub-btn {
+            background: #1f2430;
+            border: 2px solid #2d3548;
+            border-radius: 15px;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            cursor: pointer;
+            transition: transform 0.2s, border-color 0.2s;
+            text-align: right;
+        }
+        .hub-btn:active { transform: scale(0.96); }
+        
+        /* ألوان الهوية الخاصة بكل مشروع لزيادة الاحترافية */
+        #btn-noah { border-right: 8px solid #ffcc00; }     /* ماركت نوح - ذهبي */
+        #btn-clasico { border-right: 8px solid #00bcff; }  /* بلايستيشن - أزرق */
+        #btn-mido { border-right: 8px solid #00ffcc; }     /* ميدو كاش - فيروزي */
+
+        .hub-btn img {
+            width: 50px; height: 50px;
+            object-fit: contain;
+            background: #fff; border-radius: 50%; padding: 5px;
+        }
+        .btn-info { display: flex; flex-direction: column; }
+        .btn-title { color: #fff; font-size: 18px; font-weight: bold; }
+        .btn-desc { color: #888; font-size: 12px; margin-top: 4px; }
+
+        /* واجهة شاشة اللعبة الفرعية (تفتح داخل نفس الصفحة) */
+        #gameOverlay {
+            display: none; position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: #161a22; color: white; text-align: center;
+            flex-direction: column; justify-content: center; align-items: center;
+            z-index: 10;
+        }
+        .game-box {
+            background: #222733; padding: 30px 20px; border-radius: 20px;
+            max-width: 85%; width: 300px; box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+        }
+        .restart-btn {
+            background: #e74c3c; color: #fff; border: none;
+            padding: 10px 25px; font-size: 16px; font-weight: bold;
+            border-radius: 25px; cursor: pointer; margin-top: 20px;
+        }
+        .spin-action-btn {
+            background: #ffcc00; color: #111; border: none;
+            padding: 12px 35px; font-size: 18px; font-weight: bold;
+            border-radius: 25px; cursor: pointer; margin-top: 15px;
+            box-shadow: 0 4px 12px rgba(255,204,0,0.3);
+        }
+        .promo-code {
+            font-size: 26px; font-weight: bold; color: #ffcc00; background: #111;
+            padding: 10px 20px; border-radius: 8px; display: inline-block;
+            margin: 15px 0; border: 1px dashed #ffcc00;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="mainHub">
+        <h2>🎁 شبكة هدايا ميدو ونوح الموحدة 🎁</h2>
+        <p>اختر المكان اللي واقف فيه دلوقتي وجرب حظك علشان تكسب خصم فوري ومفاجآت!</p>
+
+        <div class="hub-container">
+            <!-- الكارت الأول: سوبر ماركت نوح -->
+            <div class="hub-btn" id="btn-noah" onclick="openGame('noah')">
+                <img src="basket.png" alt="Noah Market">
+                <div class="btn-info">
+                    <div class="btn-title">سوبر ماركت نوح</div>
+                    <div class="btn-desc">اكسب خصومات فورية على مشترياتك الغذائية</div>
+                </div>
+            </div>
+
+            <!-- الكارت الثاني: بلايستيشن El Clasico -->
+            <div class="hub-btn" id="btn-clasico" onclick="openGame('clasico')">
+                <img src="keeper.png" alt="El Clasico">
+                <div class="btn-info">
+                    <div class="btn-title">بلايستيشن El Clasico</div>
+                    <div class="btn-desc">اكسب وقت إضافي مجاني ومشروبات داخل الصالة</div>
+                </div>
+            </div>
+
+            <!-- الكارت الثالث: ميدو كاش -->
+            <div class="hub-btn" id="btn-mido" onclick="openGame('mido')">
+                <img src="safe.png" alt="Mido Cash">
+                <div class="btn-info">
+                    <div class="btn-title">ميدو كاش للخدمات المادية</div>
+                    <div class="btn-desc">افتح الخزنة واكسب إعفاء من رسوم التحويلات</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- شاشة اللعبة الفرعية الموحدة المستقرة (عجلة الحظ الرقمية) -->
+    <div id="gameOverlay">
+        <div class="game-box">
+            <h3 id="gameTitle">اسم اللعبة</h3>
+            <p id="gameDesc">اضغط للفوز بالجائزة المخصصة لهذا المكان</p>
+            
+            <div id="gameActionArea">
+                <button class="spin-action-btn" id="actionBtn" onclick="playCurrentGame()">اضغط لفتح الصندوق</button>
+            </div>
+
+            <div id="resultArea" style="display:none;">
+                <h4 id="resultTitle" style="color:#00ffcc; margin:10px 0;">🎉 مبروك كسبت! 🎉</h4>
+                <p id="resultText" style="font-size:14px; color:#ccc;"></p>
+                <div class="promo-code" id="promoCode">---</div>
+            </div>
+
+            <button class="restart-btn" onclick="closeGame()">رجوع للرئيسية</button>
+        </div>
+    </div>
+    <script>
+        const mainHub = document.getElementById('mainHub');
+        const gameOverlay = document.getElementById('gameOverlay');
+        const gameTitle = document.getElementById('gameTitle');
+        const gameDesc = document.getElementById('gameDesc');
+        const actionBtn = document.getElementById('actionBtn');
+        const resultArea = document.getElementById('resultArea');
+        const resultTitle = document.getElementById('resultTitle');
+        const resultText = document.getElementById('resultText');
+        const promoCode = document.getElementById('promoCode');
+
+        let currentActiveBusiness = ''; // لتحديد أي مشروع اختاره الزبون حالياً
+
+        // قاعدة بيانات الجوائز الموزعة لكل مشروع على حدة لضمان التخصيص
+        const businessRules = {
+            noah: {
+                title: "صندوق هدايا نوح ماركت",
+                desc: "افتح الصندوق لمعرفة تخفيض السوبر ماركت الخاص بك اليوم!",
+                btnText: "افتح صندوق نوح",
+                rewards: [
+                    { text: "خصم 5 جنيه فوري على مشترياتك القادمة!", code: "NOAH-H5" },
+                    { text: "كيس شيبسي عائلي مجاناً مع طلبك!", code: "NOAH-HCH" },
+                    { text: "خصم 10 جنيهات للمشتريات فوق 100 جنيه!", code: "NOAH-H10" }
+                ],
+                winColor: "#ffcc00"
+            },
+            clasico: {
+                title: "تحدي الحظ في El Clasico",
+                desc: "اضغط لتسديد ضربة الحظ واكتشاف مكافأة الجيمز والمشروبات!",
+                btnText: "سدّد ضربة الحظ",
+                rewards: [
+                    { text: "نصف ساعة إضافية مجانية تماماً في الصالة!", code: "CLASICO-H30" },
+                    { text: "مشروب كانز بيبسي مجاناً أثناء اللعب!", code: "CLASICO-PEPSI" },
+                    { text: "خصم 20% على إجمالي حجز غرف الـ VIP!", code: "CLASICO-VIP" }
+                ],
+                winColor: "#00bcff"
+            },
+            mido: {
+                title: "خزنة أرباح ميدو كاش",
+                desc: "حاول فتح الخزنة للفوز بإعفاءات وخصومات الخدمات المالية!",
+                btnText: "افتح خزنة كاش",
+                rewards: [
+                    { text: "إعفاء كامل من رسوم تحويل الأموال لمرة واحدة!", code: "MIDO-HFREE" },
+                    { text: "خصم 10 جنيه على أي إكسسوار موبايل بالمحل!", code: "MIDO-HACC" },
+                    { text: "خصم 5 جنيه على كروت الشحن أو الفواتير!", code: "MIDO-HCASH" }
+                ],
+                winColor: "#00ffcc"
+            }
+        };
+
+        // دالة الانتقال السلس لفتح صفحة النشاط المختار برمجياً بدون ميموري ليك
+        function openGame(businessKey) {
+            currentActiveBusiness = businessKey;
+            const config = businessRules[businessKey];
+
+            // تخصيص النصوص والألوان بناءً على اختيار العميل
+            gameTitle.innerText = config.title;
+            gameDesc.innerText = config.desc;
+            actionBtn.innerText = config.btnText;
+            actionBtn.style.background = config.winColor;
+            actionBtn.disabled = false;
+
+            // إعادة تهيئة واجهة العرض للوضع الافتراضي
+            document.getElementById('gameActionArea').style.display = 'block';
+            resultArea.style.display = 'none';
+
+            // إخفاء البوابة الرئيسية وإظهار واجهة التحدي اللحظي
+            mainHub.style.display = 'none';
+            gameOverlay.style.display = 'flex';
+        }
+
+        // معالجة الضغط الداخلي وحساب الجوائز بنظام الاحتمالات الذكي المستقر
+        function playCurrentGame() {
+            actionBtn.disabled = true;
+            const config = businessRules[currentActiveBusiness];
+
+            // أنميشن اهتزاز خفيف ومستقر للزر قبل ظهور المكافأة
+            actionBtn.innerText = "جاري الفحص البرمجي...";
+
+            setTimeout(() => {
+                // --- نظام الأمان لنسب الأرباح (25% فوز فقط لحماية هداياك) ---
+                const roll = Math.floor(Math.random() * 100) + 1;
+                const isWin = roll <= 25; // نسبة الفوز ربع المحاولات فقط
+
+                document.getElementById('gameActionArea').style.display = 'none';
+
+                if (isWin) {
+                    resultTitle.innerText = "🎉 مبروك كسبت معانا! 🎉";
+                    resultTitle.style.color = config.winColor;
+                    
+                    // اختيار جائزة مخصصة عشوائية من مصفوفة النشاط الفائز
+                    const prize = config.rewards[Math.floor(Math.random() * config.rewards.length)];
+                    resultText.innerText = prize.text;
+                    
+                    const randomId = Math.floor(1000 + Math.random() * 9000);
+                    promoCode.innerText = `${prize.code}-${randomId}`;
+                    promoCode.style.color = config.winColor;
+                    promoCode.style.borderColor = config.winColor;
+                    document.getElementById('promoCode').style.display = 'inline-block';
+                } else {
+                    resultTitle.innerText = "🔒 حظ سعيد المرة القادمة 🔒";
+                    resultTitle.style.color = "#aaa";
+                    resultText.innerText = "للاسف لم يحالفك الحظ في هذه المحاولة، اطلب من الكاشير تجديد اللعب في زيارتك القادمة!";
+                    document.getElementById('promoCode').style.display = 'none';
+                }
+
+                resultArea.style.display = 'block';
+            }, 600); // عرض النتيجة بعد 600 مللي ثانية
+        }
+
+        // دالة العودة للرئيسية لإتاحة الفرصة للزبون لتصفح بقية مشاريعك
+        function closeGame() {
+            gameOverlay.style.display = 'none';
+            mainHub.style.display = 'block';
+        }
+    </script>
+</body>
+</html>

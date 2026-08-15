@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>لعبة نوح ماركت</title>
+    <style>
+        body { margin: 0; overflow: hidden; background: #f0f0f0; font-family: Arial, sans-serif; touch-action: none; }
+        canvas { display: block; background: #fff; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        #ui, #timer-ui { 
+            position: absolute; 
+            top: 10px; 
+            font-size: 20px; 
+            font-weight: bold; 
+            color: #333; 
+            pointer-events: none; 
+            background: rgba(255,255,255,0.8);
+            padding: 5px 15px;
+            border-radius: 10px;
+        }
+        #ui { left: 10px; }
+        #timer-ui { right: 10px; color: #d9534f; }
+        
+        #endScreen {
+            display: none;
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            color: white;
+            text-align: center;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+        }
+        .win-box {
+            background: #222;
+            padding: 30px;
+            border-radius: 15px;
+            border: 2px solid #ffcc00;
+            max-width: 80%;
+        }
+        .promo-code {
+            font-size: 28px;
+            font-weight: bold;
+            color: #ffcc00;
+            background: #333;
+            padding: 10px 20px;
+            border-radius: 8px;
+            display: inline-block;
+            margin: 15px 0;
+            border: 1px dashed #ffcc00;
+        }
+        .restart-btn {
+            background: #ffcc00;
+            color: #111;
+            border: none;
+            padding: 12px 30px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 25px;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="ui">النقاط: <span id="score">0</span></div>
+    <div id="timer-ui">الوقت: <span id="timer">30</span> ثانية</div>
+    <canvas id="gameCanvas"></canvas>
+
+    <div id="endScreen">
+        <div class="win-box">
+            <h2>🎉 انتهى الوقت! 🎉</h2>
+            <p>مجموع نقاطك: <span id="finalScore" style="color: #ffcc00; font-weight: bold;">0</span></p>
+            <p id="rewardText"></p>
+            <div id="codeContainer" style="display:none;">
+                <p>ورّي الكود ده للكاشير في السوبر ماركت:</p>
+                <div class="promo-code" id="promoCode">NOAH5OFF</div>
+            </div>
+            <br>
+            <button class="restart-btn" onclick="restartGame()">العب تاني</button>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const scoreElement = document.getElementById('score');
+        const timerElement = document.getElementById('timer');
+        const endScreen = document.getElementById('endScreen');
+        const finalScoreElement = document.getElementById('finalScore');
+        const promoCodeElement = document.getElementById('promoCode');
+        const rewardTextElement = document.getElementById('rewardText');
+        const codeContainer = document.getElementById('codeContainer');
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        let score = 0;
+        let timeLeft = 30; 
+        let gameActive = true;
+        let gameInterval;
+
+        const basket = {
+            x: canvas.width / 2 - 50,
+            y: canvas.height - 110,
+            width: 100,
+            height: 100,
+            img: new Image()
+        };
+        basket.img.src = 'basket.png';
+
+        let fallingItems = [];
+        const itemImages = ['item1.png', 'item2.png', 'item3.png'];
+
+        function createItem() {
+            if (!gameActive) return;
+            const randomImg = itemImages[Math.floor(Math.random() * itemImages.length)];
+            const item = {
+                x: Math.random() * (canvas.width - 60),
+                y: -60,
+                width: 60,
+                height: 60,
+                speed: 4 + Math.random() * 4,
+                img: new Image()
+            };
+            item.img.src = randomImg;
+            fallingItems.push(item);
+        }
+
+        function keepBasketInScreen() {
+            if (basket.x < 0) basket.x = 0;
+            if (basket.x > canvas.width - basket.width) basket.x = canvas.width - basket.width;
+        }
+        // دعم الماوس للكمبيوتر
+        window.addEventListener('mousemove', (e) => {
+            if (!gameActive) return;
+            basket.x = e.clientX - basket.width / 2;
+        });
+
+        // دعم اللمس للموايل
+        window.addEventListener('touchmove', (e) => {
+            if (!gameActive) return;
+            if (e.touches.length > 0) {
+                let touchX = e.touches[0].clientX;
+                basket.x = touchX - basket.width / 2;
+            }
+        });
+
+        function startTimer() {
+            gameInterval = setInterval(() => {
+                if (timeLeft > 0) {
+                    timeLeft--;
+                    timerElement.innerText = timeLeft;
+                } else {
+                    endGame();
+                }
+            }, 1000);
+        }
+
+        function endGame() {
+            gameActive = false;
+            clearInterval(gameInterval);
+            
+            finalScoreElement.innerText = score;
+            
+            if (score >= 100) {
+                rewardTextElement.innerText = "🎉 مبروك! كسبت خصم بقيمة 5 جنيه على مشترياتك القادمة.";
+                const randomNumber = Math.floor(1000 + Math.random() * 9000);
+                promoCodeElement.innerText = `NOAH5-${randomNumber}`;
+                codeContainer.style.display = "block";
+            } else {
+                rewardTextElement.innerText = "محاولة رائعة! اجمع 100 نقطة لتكسب كود الخصم المالي.";
+                codeContainer.style.display = "none";
+            }
+
+            endScreen.style.display = "flex";
+        }
+
+        function restartGame() {
+            score = 0;
+            timeLeft = 30;
+            fallingItems = [];
+            scoreElement.innerText = score;
+            timerElement.innerText = timeLeft;
+            endScreen.style.display = "none";
+            gameActive = true;
+            startTimer();
+            update();
+        }
+
+        function update() {
+            if (!gameActive) return;
+
+            keepBasketInScreen();
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            ctx.drawImage(basket.img, basket.x, basket.y, basket.width, basket.height);
+
+            for (let i = 0; i < fallingItems.length; i++) {
+                let s = fallingItems[i];
+                s.y += s.speed;
+
+                ctx.drawImage(s.img, s.x, s.y, s.width, s.height);
+
+                if (s.y + s.height > basket.y && 
+                    s.y < basket.y + basket.height && 
+                    s.x + s.width > basket.x && 
+                    s.x < basket.x + basket.width) {
+                    
+                    score += 10;
+                    scoreElement.innerText = score;
+                    fallingItems.splice(i, 1);
+                    i--;
+                } 
+                else if (s.y > canvas.height) {
+                    fallingItems.splice(i, 1);
+                    i--;
+                }
+            }
+
+            requestAnimationFrame(update);
+        }
+
+        setInterval(createItem, 900);
+        startTimer();
+        update();
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            basket.y = canvas.height - 110;
+        });
+    </script>
+</body>
+</html>

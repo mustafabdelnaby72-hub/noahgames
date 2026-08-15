@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>توصيل المنتجات - نوح ماركت</title>
+    <style>
+        body {
+            margin: 0; padding: 0;
+            background: #f4f4f9;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            min-height: 100vh; user-select: none;
+            overflow: hidden;
+        }
+        h3 { color: #333; margin: 10px 0 5px 0; text-align: center; }
+        p { color: #666; margin: 0 0 10px 0; font-size: 14px; text-align: center; }
+        
+        #hud {
+            display: flex; gap: 20px; font-size: 18px; font-weight: bold;
+            background: #fff; padding: 8px 20px; border-radius: 20px;
+            margin-bottom: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+        #timer { color: #d9534f; }
+        #score { color: #2cc36b; }
+
+        /* شبكة اللعب 4×4 لتوصيل المنتجات */
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(4, 75px);
+            grid-template-rows: repeat(4, 75px);
+            grid-gap: 10px;
+            position: relative;
+            background: #e2e8f0;
+            padding: 10px;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+        
+        .cell {
+            background: #fff;
+            border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: inset 0 0 5px rgba(0,0,0,0.05);
+            transition: background 0.2s;
+            cursor: pointer;
+        }
+        .cell.selected {
+            background: #ffeaa7;
+            border: 2px solid #ffcc00;
+        }
+        .cell img {
+            width: 55px; height: 55px;
+            object-fit: contain;
+            pointer-events: none;
+        }
+
+        /* واجهة شاشة النهاية */
+        #endScreen {
+            display: none;
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            color: white; text-align: center;
+            flex-direction: column; justify-content: center; align-items: center;
+            z-index: 20;
+        }
+        .win-box {
+            background: #222; padding: 30px; border-radius: 15px;
+            border: 2px solid #ffcc00; max-width: 80%;
+        }
+        .promo-code {
+            font-size: 28px; font-weight: bold; color: #ffcc00; background: #333;
+            padding: 10px 20px; border-radius: 8px; display: inline-block;
+            margin: 15px 0; border: 1px dashed #ffcc00;
+        }
+        .restart-btn {
+            background: #ffcc00; color: #111; border: none;
+            padding: 12px 30px; font-size: 18px; font-weight: bold;
+            border-radius: 25px; cursor: pointer; margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <h3>⚡ تفجير المنتجات - نوح ماركت ⚡</h3>
+    <p>اسحب صباعك لتوصيل 3 منتجات متشابهة أو أكثر متجاورة لجمع النقاط!</p>
+    
+    <div id="hud">
+        <div>النقاط: <span id="scoreText">0</span></div>
+        <div>الوقت: <span id="timerText">20</span>ث</div>
+    </div>
+
+    <div class="grid-container" id="grid"></div>
+
+    <div id="endScreen">
+        <div class="win-box">
+            <h2 id="endTitle">🎉 انتهى الوقت! 🎉</h2>
+            <p>نقاطك النهائية: <span id="finalScore" style="color: #ffcc00; font-weight: bold;">0</span></p>
+            <p id="endMessage"></p>
+            <div id="codeContainer" style="display:none;">
+                <p>ورّي الكود ده للكاشير في السوبر ماركت:</p>
+                <div class="promo-code" id="promoCode">NOAH-LINK</div>
+            </div>
+            <br>
+            <button class="restart-btn" onclick="resetGame()">العب تاني</button>
+        </div>
+    </div>
+    <script>
+        const grid = document.getElementById('grid');
+        const scoreText = document.getElementById('scoreText');
+        const timerText = document.getElementById('timerText');
+        const endScreen = document.getElementById('endScreen');
+        const finalScore = document.getElementById('finalScore');
+        const endMessage = document.getElementById('endMessage');
+        const codeContainer = document.getElementById('codeContainer');
+        const promoCode = document.getElementById('promoCode');
+
+        // نفس الصور الأربعة المتوفرة لديك
+        const items = ['item1.png', 'item2.png', 'item3.png', 'basket.png'];
+        const rows = 4;
+        const cols = 4;
+        
+        let board = [];
+        let score = 0;
+        let timeLeft = 20;
+        let timerInterval = null;
+        let gameActive = true;
+        
+        let isSelecting = false;
+        let selectedCells = [];
+
+        function startTimer() {
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                if (!gameActive) return;
+                timeLeft--;
+                timerText.innerText = timeLeft;
+                if (timeLeft <= 0) endGame();
+            }, 1000);
+        }
+
+        // بناء الشبكة عشوائياً
+        function createBoard() {
+            grid.innerHTML = '';
+            board = [];
+            score = 0;
+            timeLeft = 20;
+            scoreText.innerText = score;
+            timerText.innerText = timeLeft;
+            gameActive = true;
+            selectedCells = [];
+
+            for (let r = 0; r < rows; r++) {
+                board[r] = [];
+                for (let c = 0; c < cols; c++) {
+                    const randomImg = items[Math.floor(Math.random() * items.length)];
+                    board[r][c] = randomImg;
+
+                    const cell = document.createElement('div');
+                    cell.classList.add('cell');
+                    cell.dataset.row = r;
+                    cell.dataset.col = c;
+                    
+                    cell.innerHTML = `<img src="${randomImg}" alt="item">`;
+                    
+                    // ربط أحداث الماوس واللمس بشكل آمن ومستقر
+                    cell.addEventListener('mousedown', (e) => startSelection(r, c, cell));
+                    cell.addEventListener('mouseenter', (e) => continueSelection(r, c, cell));
+                    
+                    grid.appendChild(cell);
+                }
+            }
+
+            // أحداث اللمس الخاصة بالهواتف لمنع تعليق المتصفح
+            grid.addEventListener('touchstart', handleTouchStart, { passive: false });
+            grid.addEventListener('touchmove', handleTouchMove, { passive: false });
+            window.addEventListener('touchend', endSelection);
+            window.addEventListener('mouseup', endSelection);
+
+            startTimer();
+        }
+
+        // معالجة اللمس للموبايل (تحويل إحداثيات اللمس إلى الخلية المقابلة لها)
+        function handleTouchStart(e) {
+            if (!gameActive) return;
+            e.preventDefault();
+            const touch = e.touches[0];
+            const element = document.elementFromPoint(touch.clientX, touch.clientY);
+            if (element && element.classList.contains('cell')) {
+                const r = parseInt(element.dataset.row);
+                const c = parseInt(element.dataset.col);
+                startSelection(r, c, element);
+            }
+        }
+
+        function handleTouchMove(e) {
+            if (!isSelecting || !gameActive) return;
+            e.preventDefault();
+            const touch = e.touches[0];
+            const element = document.elementFromPoint(touch.clientX, touch.clientY);
+            if (element && element.classList.contains('cell')) {
+                const r = parseInt(element.dataset.row);
+                const c = parseInt(element.dataset.col);
+                continueSelection(r, c, element);
+            }
+        }
+
+        function startSelection(r, c, element) {
+            if (!gameActive) return;
+            isSelecting = true;
+            selectedCells = [{ r, c, el: element, img: board[r][c] }];
+            element.classList.add('selected');
+        }
+
+        function continueSelection(r, c, element) {
+            if (!isSelecting || !gameActive) return;
+            const last = selectedCells[selectedCells.length - 1];
+            
+            // التأكد من أن الخلية الملموسة هي جارة مباشرة للخلية السابقة
+            const isNeighbor = Math.abs(last.r - r) <= 1 && Math.abs(last.c - c) <= 1;
+            // التأكد من تطابق نوع المنتج
+            const isSameType = board[r][c] === last.img;
+            // التأكد من عدم تكرار اختيار نفس الخلية في نفس السحبة
+            const isNotSelected = !selectedCells.some(cell => cell.r === r && cell.c === c);
+
+            if (isNeighbor && isSameType && isNotSelected) {
+                selectedCells.push({ r, c, el: element, img: board[r][c] });
+                element.classList.add('selected');
+            }
+        }
+
+        function endSelection() {
+            if (!isSelecting) return;
+            isSelecting = false;
+
+            // شرط النجاح: توصيل 3 عناصر متشابهة أو أكثر
+            if (selectedCells.length >= 3) {
+                score += selectedCells.length * 10;
+                scoreText.innerText = score;
+
+                // استبدال العناصر المتفجرة بعناصر عشوائية جديدة فوراً
+                selectedCells.forEach(cell => {
+                    const newImg = items[Math.floor(Math.random() * items.length)];
+                    board[cell.r][cell.c] = newImg;
+                    cell.el.innerHTML = `<img src="${newImg}" alt="item">`;
+                });
+            }
+
+            // إزالة تأثير اللون الأصفر بعد انتهاء السحبة
+            document.querySelectorAll('.cell').forEach(el => el.classList.remove('selected'));
+            selectedCells = [];
+        }
+
+        function endGame() {
+            gameActive = false;
+            clearInterval(timerInterval);
+            finalScore.innerText = score;
+
+            // شرط الفوز بالتحدي: تجميع 100 نقطة أو أكثر في 20 ثانية
+            if (score >= 100) {
+                endMessage.innerText = "🏆 مبروك يا وحش السوبر ماركت! كسبت كود الخصم المالي الفوري.";
+                const randomNum = Math.floor(1000 + Math.random() * 9000);
+                promoCode.innerText = `NOAH-LNK-${randomNum}`;
+                codeContainer.style.display = 'block';
+            } else {
+                endMessage.innerText = "محاولة جيدة! اجمع 100 نقطة لتستحق كود الخصم بقيمة 5 جنيه.";
+                codeContainer.style.display = 'none';
+            }
+            endScreen.style.display = 'flex';
+        }
+
+        function resetGame() {
+            endScreen.style.display = 'none';
+            createBoard();
+        }
+
+        // تشغيل اللعبة
+        createBoard();
+    </script>
+</body>
+</html>

@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>تحدي عجلة الحظ - نوح ماركت</title>
+    <style>
+        body {
+            margin: 0; padding: 0;
+            background: #f4f4f9;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            min-height: 100vh; user-select: none;
+            overflow: hidden;
+        }
+        h3 { color: #333; margin: 0 0 5px 0; text-align: center; }
+        p { color: #666; margin: 0 0 25px 0; font-size: 14px; text-align: center; padding: 0 10px; }
+
+        .wheel-container {
+            position: relative;
+            width: 300px; height: 300px;
+            margin-bottom: 30px;
+        }
+
+        .pointer {
+            position: absolute;
+            top: -15px; left: 50%;
+            transform: translateX(-50%);
+            width: 0; height: 0;
+            border-left: 15px solid transparent;
+            border-right: 15px solid transparent;
+            border-top: 30px solid #d9534f;
+            z-index: 10;
+        }
+
+        canvas {
+            display: block;
+            width: 100%; height: 100%;
+            border-radius: 50%;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .center-logo {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 60px; height: 60px;
+            background: #fff;
+            border-radius: 50%;
+            box-shadow: 0 0 10px rgba(0,0,0,0.2);
+            z-index: 5;
+            display: flex; align-items: center; justify-content: center;
+            overflow: hidden;
+        }
+        .center-logo img {
+            width: 85%; height: 85%;
+            object-fit: contain;
+        }
+
+        .spin-btn {
+            background: #ffcc00; color: #111; border: none;
+            padding: 14px 45px; font-size: 18px; font-weight: bold;
+            border-radius: 50px; cursor: pointer;
+            box-shadow: 0 5px 15px rgba(255,204,0,0.4);
+            transition: 0.2s ease;
+        }
+        .spin-btn:disabled { background: #ccc; box-shadow: none; cursor: not-allowed; }
+
+        #endScreen {
+            display: none;
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            color: white; text-align: center;
+            flex-direction: column; justify-content: center; align-items: center;
+            z-index: 20;
+        }
+        .win-box {
+            background: #222; padding: 30px; border-radius: 15px;
+            border: 2px solid #ffcc00; max-width: 80%;
+        }
+        .promo-code {
+            font-size: 28px; font-weight: bold; color: #ffcc00; background: #333;
+            padding: 10px 20px; border-radius: 8px; display: inline-block;
+            margin: 15px 0; border: 1px dashed #ffcc00;
+        }
+        .restart-btn {
+            background: #ffcc00; color: #111; border: none;
+            padding: 12px 30px; font-size: 18px; font-weight: bold;
+            border-radius: 25px; cursor: pointer; margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <h3>🎁 عجلة الحظ الصعبة - نوح ماركت 🎁</h3>
+    <p>دوس على زر اللف وجرب حظك علشان تكسب هدية فورية من الماركت!</p>
+
+    <div class="wheel-container">
+        <div class="pointer"></div>
+        <canvas id="wheelCanvas"></canvas>
+        <div class="center-logo">
+            <img src="basket.png" alt="لوجو نوح ماركت">
+        </div>
+    </div>
+
+    <button class="spin-btn" id="spinBtn" onclick="spinWheel()">لف العجلة واكسب</button>
+
+    <div id="endScreen">
+        <div class="win-box">
+            <h2 id="endTitle">🎉 مبروك كسبت معانا! 🎉</h2>
+            <p id="endMessage">جاري تحديد الجائزة...</p>
+            <div id="codeContainer">
+                <p>صوّر الشاشة وورّي الكود للكاشير في الماركت:</p>
+                <div class="promo-code" id="promoCode">NOAH-WHL</div>
+            </div>
+            <br>
+            <button class="restart-btn" onclick="window.location.href='index.html'">العودة للرئيسية</button>
+        </div>
+    </div>
+    <script>
+        const canvas = document.getElementById('wheelCanvas');
+        const ctx = canvas.getContext('2d');
+        const spinBtn = document.getElementById('spinBtn');
+        const endScreen = document.getElementById('endScreen');
+        const promoCodeElement = document.getElementById('promoCode');
+        const endMessage = document.getElementById('endMessage');
+
+        canvas.width = 300;
+        canvas.height = 300;
+
+        // مصفوفة الجوائز مع تحديد وزن (Weight) لكل خانة للتحكم في نسبة ظهورها
+        const sectors = [
+            { label: "خصم 5 جنيه", color: "#34495e", code: "NOAH-W5", weight: 10 },    // نسبة 10%
+            { label: "كانز بيبسي", color: "#e74c3c", code: "NOAH-WCB", weight: 10 },   // نسبة 10%
+            { label: "حظ سعيد 🌸", color: "#2ecc71", code: "TRY-AGAIN", weight: 70 }, // نسبة 70% (الخسارة الأعلى)
+            { label: "كيس شيبسي", color: "#f1c40f", code: "NOAH-WCH", weight: 5 },    // نسبة 5%
+            { label: "خصم 10 جنيه", color: "#9b59b6", code: "NOAH-W10", weight: 2 },  // نسبة 2% فقط!
+            { label: "علبة إندومي", color: "#1abc9c", code: "NOAH-WIND", weight: 3 }   // نسبة 3%
+        ];
+
+        const numSectors = sectors.length;
+        const arc = 2 * Math.PI / numSectors; 
+        let currentRotation = 0; 
+        let winningIndex = 0; // المؤشر الفائز المختار مسبقاً بالذكاء البرمجي
+
+        function drawWheel() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            const radius = canvas.width / 2;
+
+            for (let i = 0; i < numSectors; i++) {
+                const angle = i * arc;
+                ctx.fillStyle = sectors[i].color;
+                ctx.beginPath();
+                ctx.moveTo(radius, radius);
+                ctx.arc(radius, radius, radius, angle, angle + arc);
+                ctx.lineTo(radius, radius);
+                ctx.fill();
+
+                ctx.save();
+                ctx.translate(radius, radius);
+                ctx.rotate(angle + arc / 2);
+                ctx.textAlign = "right";
+                ctx.fillStyle = "#fff";
+                ctx.font = "bold 14px Arial";
+                ctx.fillText(sectors[i].label, radius - 20, 5);
+                ctx.restore();
+            }
+        }
+
+        // دالة اختيار الجائزة بناءً على الأوزان (نسب الربح المحددة فوق)
+        function getWeightedRandomIndex() {
+            let totalWeight = 0;
+            sectors.forEach(sector => totalWeight += sector.weight);
+
+            let random = Math.floor(Math.random() * totalWeight);
+            
+            for (let i = 0; i < numSectors; i++) {
+                if (random < sectors[i].weight) {
+                    return i; // إرجاع القسم الفائز بناءً على النسبة
+                }
+                random -= sectors[i].weight;
+            }
+            return 2; // كخيار احتياطي ترجع لخانة الحظ السعيد
+        }
+
+        function spinWheel() {
+            spinBtn.disabled = true;
+
+            // 1. تحديد النتيجة مسبقاً بشكل رياضي صارم بناء على نسب الربح
+            winningIndex = getWeightedRandomIndex();
+
+            // 2. حساب الزاوية الدقيقة التي تجعل السهم العلوي (عند 270 درجة) يقف على القسم المختار
+            // الزاوية المركزية للقسم المختار بالدرجات
+            const sectorCenterDegrees = (winningIndex * (360 / numSectors)) + (180 / numSectors);
+            
+            // حساب زاوية التوقف المطلوبة ليتطابق القطاع مع السهم العلوي
+            const targetDegrees = (360 - sectorCenterDegrees + 270) % 360;
+
+            // 3. إضافة عدد لفات كاملة (من 5 إلى 8 لفات) لتعطي شكلاً حماسياً قبل الوقوف المخطط له
+            const totalRotation = 1800 + targetDegrees;
+            currentRotation += totalRotation - (currentRotation % 360);
+
+            canvas.style.transition = "transform 4s cubic-bezier(0.1, 0.8, 0.2, 1)";
+            canvas.style.transform = `rotate(${currentRotation}deg)`;
+
+            // الانتظار 4 ثوانٍ ثم إظهار النتيجة المحسوبة مسبقاً
+            setTimeout(() => {
+                showResult(winningIndex);
+            }, 4000);
+        }
+
+        function showResult(index) {
+            const prize = sectors[index];
+
+            if (prize.code === "TRY-AGAIN") {
+                document.getElementById('endTitle').innerText = "🌸 حظ سعيد المرة القادمة! 🌸";
+                endMessage.innerText = "للاسف العجلة وقفت على خانة الحظ السعيد، جرب حظك في زيارتك القادمة للماركت!";
+                document.getElementById('codeContainer').style.display = "none";
+            } else {
+                document.getElementById('endTitle').innerText = "🎉 مبروك كسبت معانا! 🎉";
+                endMessage.innerText = `لقد ربحت فوراً: (${prize.label}) من سوبر ماركت نوح.`;
+                const randomNum = Math.floor(1000 + Math.random() * 9000);
+                promoCodeElement.innerText = `${prize.code}-${randomNum}`;
+                document.getElementById('codeContainer').style.display = "block";
+            }
+
+            endScreen.style.display = "flex";
+        }
+
+        function resetWheel() {
+            endScreen.style.display = "none";
+            spinBtn.disabled = false;
+        }
+
+        drawWheel();
+    </script>
+</body>
+</html>

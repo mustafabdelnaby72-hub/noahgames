@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>لعبة التطابق بالتيمر - نوح ماركت</title>
+    <style>
+        body {
+            margin: 0; padding: 0;
+            background: #f4f4f9;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            min-height: 100vh; user-select: none;
+        }
+        h3 { color: #333; margin: 10px 0 5px 0; text-align: center; }
+        p { color: #666; margin: 0 0 10px 0; font-size: 14px; text-align: center; }
+        
+        #timer-ui {
+            font-size: 20px; font-weight: bold; color: #d9534f;
+            background: #fff; padding: 5px 20px; border-radius: 20px;
+            margin-bottom: 15px; box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        /* شبكة اللعب المحدثة لـ 8 بطاقات (4 أعمدة × صفين) لتناسب الموبايل */
+        .game-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 75px);
+            grid-gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        /* تصميم الكارت ثلاثي الأبعاد الثابت */
+        .card {
+            width: 75px; height: 75px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.4s ease;
+            cursor: pointer;
+        }
+        .card.flipped {
+            transform: rotateY(180deg);
+        }
+        .card-face {
+            position: absolute;
+            width: 100%; height: 100%;
+            backface-visibility: hidden;
+            border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+        }
+        
+        /* ظهر الكارت */
+        .card-back {
+            background: #2c3e50;
+            border: 2px solid #34495e;
+        }
+        .card-back img {
+            width: 50px; height: 50px;
+            object-fit: contain;
+        }
+        
+        /* وجه الكارت (المنتج) */
+        .card-front {
+            background: #fff;
+            transform: rotateY(180deg);
+            border: 2px solid #2cc36b;
+        }
+        .card-front img {
+            width: 60px; height: 60px;
+            object-fit: contain;
+        }
+
+        /* واجهة شاشة النهاية */
+        #endScreen {
+            display: none;
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            color: white; text-align: center;
+            flex-direction: column; justify-content: center; align-items: center;
+            z-index: 10;
+        }
+        .win-box {
+            background: #222; padding: 30px; border-radius: 15px;
+            border: 2px solid #ffcc00; max-width: 80%;
+        }
+        .promo-code {
+            font-size: 28px; font-weight: bold; color: #ffcc00; background: #333;
+            padding: 10px 20px; border-radius: 8px; display: inline-block;
+            margin: 15px 0; border: 1px dashed #ffcc00;
+        }
+        .restart-btn {
+            background: #ffcc00; color: #111; border: none;
+            padding: 12px 30px; font-size: 18px; font-weight: bold;
+            border-radius: 25px; cursor: pointer; margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <h3>🧩 تحدي الذاكرة السريع - نوح ماركت 🧩</h3>
+    <p>طابق الكروت المتشابهة قبل ما الوقت يخلص علشان تكسب الجائزة!</p>
+    
+    <div id="timer-ui">الوقت المتبقي: <span id="timer">20</span> ثانية</div>
+
+    <div class="game-grid" id="gridContainer"></div>
+
+    <div id="endScreen">
+        <div class="win-box">
+            <h2 id="endTitle">🎉 مبروك يا بطل! 🎉</h2>
+            <p id="endMessage">نجحت في حل التحدي ومطابقة الكروت بنجاح.</p>
+            <div id="codeContainer">
+                <p>ورّي الكود ده للكاشير في السوبر ماركت:</p>
+                <div class="promo-code" id="promoCode">NOAH-PROMO</div>
+            </div>
+            <br>
+            <button class="restart-btn" onclick="resetGame()">العب تاني</button>
+        </div>
+    </div>
+    <script>
+        const gridContainer = document.getElementById('gridContainer');
+        const endScreen = document.getElementById('endScreen');
+        const promoCodeElement = document.getElementById('promoCode');
+        const timerElement = document.getElementById('timer');
+        const endTitle = document.getElementById('endTitle');
+        const endMessage = document.getElementById('endMessage');
+        const codeContainer = document.getElementById('codeContainer');
+
+        // نستخدم نفس الصور الأربعة المتوفرة لديك حالياً في المجلد
+        // جعلنا 'basket.png' كأحد عناصر اللعب أيضاً بالإضافة لكونه خلفية لتكملة الـ 8 كروت
+        const products = ['item1.png', 'item2.png', 'item3.png', 'basket.png'];
+        
+        // مضاعفة العناصر الأربعة لإنشاء الأزواج المتطابقة الـ 8
+        let cardData = [...products, ...products];
+        
+        let firstCard = null;
+        let secondCard = null;
+        let lockBoard = false;
+        let matchedPairs = 0;
+        let timeLeft = 20; // التيمر 20 ثانية فقط سريع وحماسي
+        let timerInterval = null;
+        let gameActive = true;
+
+        function shuffle(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function startTimer() {
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                if (!gameActive) return;
+                timeLeft--;
+                timerElement.innerText = timeLeft;
+                
+                if (timeLeft <= 0) {
+                    endGame(false); // الخسارة عند انتهاء الوقت
+                }
+            }, 1000);
+        }
+
+        function createBoard() {
+            gridContainer.innerHTML = '';
+            shuffle(cardData);
+            matchedPairs = 0;
+            timeLeft = 20;
+            timerElement.innerText = timeLeft;
+            firstCard = null;
+            secondCard = null;
+            lockBoard = false;
+            gameActive = true;
+
+            cardData.forEach((productImg) => {
+                const card = document.createElement('div');
+                card.classList.add('card');
+                card.dataset.image = productImg;
+
+                card.innerHTML = `
+                    <div class="card-face card-back">
+                        <!-- نستخدم نفس اللوجو المتوفر عندك كظهر للكارت -->
+                        <img src="basket.png" alt="Back">
+                    </div>
+                    <div class="card-face card-front">
+                        <img src="${productImg}" alt="Front">
+                    </div>
+                `;
+
+                card.addEventListener('click', flipCard);
+                gridContainer.appendChild(card);
+            });
+            
+            startTimer();
+        }
+
+        function flipCard() {
+            if (lockBoard || !gameActive) return;
+            if (this === firstCard) return; 
+
+            this.classList.add('flipped');
+
+            if (!firstCard) {
+                firstCard = this;
+                return;
+            }
+
+            secondCard = this;
+            checkMatch();
+        }
+
+        function checkMatch() {
+            let isMatch = firstCard.dataset.image === secondCard.dataset.image;
+            isMatch ? disableCards() : unflipCards();
+        }
+
+        function disableCards() {
+            firstCard.removeEventListener('click', flipCard);
+            secondCard.removeEventListener('click', flipCard);
+            
+            matchedPairs++;
+            
+            // عند اكتمال مطابقة الـ 4 أزواج بنجاح (تنتهي بالفوز)
+            if (matchedPairs === products.length) {
+                endGame(true);
+            }
+
+            resetTurn();
+        }
+
+        function unflipCards() {
+            lockBoard = true;
+            setTimeout(() => {
+                firstCard.classList.remove('flipped');
+                secondCard.classList.remove('flipped');
+                resetTurn();
+            }, 800); 
+        }
+
+        function resetTurn() {
+            [firstCard, secondCard] = [null, null];
+            lockBoard = false;
+        }
+
+        function endGame(isWin) {
+            gameActive = false;
+            clearInterval(timerInterval);
+            
+            if (isWin) {
+                endTitle.innerText = "🎉 مبروك يا بطل! 🎉";
+                endMessage.innerText = "نجحت في مطابقة الكروت الأربعة قبل انتهاء الوقت المحدود!";
+                const randomNum = Math.floor(1000 + Math.random() * 9000);
+                promoCodeElement.innerText = `NOAH-TIME-${randomNum}`;
+                codeContainer.style.display = 'block';
+            } else {
+                endTitle.innerText = "⏰ للاسف انتهى الوقت! ⏰";
+                endMessage.innerText = "خلصت الـ 20 ثانية قبل تجميع كل كروت المنتجات المتشابهة.";
+                codeContainer.style.display = 'none'; 
+            }
+            
+            endScreen.style.display = 'flex';
+        }
+
+        function resetGame() {
+            endScreen.style.display = 'none';
+            createBoard();
+        }
+
+        // تشغيل اللعبة فوراً
+        createBoard();
+    </script>
+</body>
+</html>

@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>تحدي القفز El Clasico</title>
+    <!-- استدعاء محرك الألعاب الاحترافي Phaser 3 -->
+    <script src="https://jsdelivr.net"></script>
+    <style>
+        body { margin: 0; padding: 0; background: #111; overflow: hidden; touch-action: none; user-select: none; }
+        canvas { display: block; margin: 0 auto; }
+        
+        #endScreen {
+            display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.85); color: white; text-align: center;
+            flex-direction: column; justify-content: center; align-items: center; z-index: 10;
+            font-family: Arial, sans-serif; direction: rtl;
+        }
+        .win-box {
+            background: #111116; padding: 30px; border-radius: 15px;
+            border: 2px solid #00bcff; max-width: 80%; box-shadow: 0 0 20px #00bcff;
+        }
+        .promo-code {
+            font-size: 28px; font-weight: bold; color: #00bcff; background: #222;
+            padding: 10px 20px; border-radius: 8px; display: inline-block;
+            margin: 15px 0; border: 1px dashed #00bcff;
+        }
+        .restart-btn {
+            background: #00bcff; color: #111; border: none; padding: 12px 30px;
+            font-size: 18px; font-weight: bold; border-radius: 25px; cursor: pointer; margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="endScreen">
+        <div class="win-box">
+            <h2 id="endTitle">🎉 انتهت اللعبة! 🎉</h2>
+            <p id="endMessage"></p>
+            <div id="codeContainer" style="display:none;">
+                <p>ورّي الكود ده للكاشير في El Clasico:</p>
+                <div class="promo-code" id="promoCode">---</div>
+            </div>
+            <br>
+            <button class="restart-btn" onclick="location.reload()">العب تاني</button>
+        </div>
+    </div>
+
+    <script>
+        const config = {
+            type: Phaser.AUTO,
+            width: window.innerWidth > 450 ? 400 : window.innerWidth,
+            height: window.innerHeight,
+            backgroundColor: '#2e6f40', // لون النجيل الأخضر لملعب الكرة
+            physics: {
+                default: 'arcade',
+                arcade: {
+                    gravity: { y: 600 }, // جاذبية متوسطة لتسهيل التحكم في الكرة
+                    debug: false
+                }
+            },
+            scene: { preload: preload, create: create, update: update }
+        };
+
+        const game = new Phaser.Game(config);
+        
+        let ball;
+        let platforms;
+        let score = 0;
+        let scoreText;
+        let isGameOver = false;
+        let cameraYMin = 99999; // متغير لمتابعة أعلى نقطة وصلتها الكاميرا
+
+        function preload() {
+            // تحميل صور مسبقة (مستقبلاً يمكنك استبدالها بملفاتك المحلية: 'ball.png' و 'pipe.png')
+            this.load.image('ball', 'https://phaser.io');
+            this.load.image('platform', 'https://phaser.io');
+        }
+        function create() {
+            isGameOver = false;
+            score = 0;
+            cameraYMin = this.scale.height;
+
+            // 1. إنشاء مجموعة المنصات الثابتة في الفيزياء
+            platforms = this.physics.add.staticGroup();
+
+            // إنشاء منصة أرضية ابتدائية ليقفز منها اللاعب في البداية
+            let basePlatform = platforms.create(this.scale.width / 2, this.scale.height - 20, 'platform');
+            basePlatform.setDisplaySize(this.scale.width, 20).refreshBody();
+
+            // توليد المنصات الأولى المتتالية للأعلى عشوائياً
+            for (let i = 0; i < 10; i++) {
+                let x = Phaser.Math.Between(50, this.scale.width - 50);
+                let y = this.scale.height - (i * 120) - 100;
+                let plat = platforms.create(x, y, 'platform');
+                plat.setDisplaySize(90, 15).refreshBody();
+            }
+
+            // 2. إنشاء كرة القدم وتفعيل وزن ارتدادي ناعم عليها
+            ball = this.physics.add.sprite(this.scale.width / 2, this.scale.height - 80, 'ball');
+            ball.setDisplaySize(45, 45);
+            ball.setBounce(1); // جعل الارتداد كامل 100% لتستمر في القفز تلقائياً
+            ball.setCollideWorldBounds(false); // السماح لها بالصعود خارج حدود الشاشة الابتدائية
+
+            // 3. إضافة التفاعل باللمس أو السحب لتحريك الكرة يميناً ويساراً
+            this.input.on('pointermove', (pointer) => {
+                if (!isGameOver) {
+                    ball.x = pointer.x;
+                }
+            });
+
+            // 4. إعداد عداد الارتفاع العلوي (السكور)
+            scoreText = this.add.text(this.scale.width / 2, 40, 'الارتفاع: 0', {
+                fontSize: '24px',
+                fill: '#fff',
+                fontFamily: 'Segoe UI',
+                fontWeight: 'bold'
+            }).setOrigin(0.5).setScrollFactor(0); // الـ ScrollFactor يضمن ثبات النص في الشاشة أثناء صعود الكاميرا
+
+            // 5. ربط اصطدام الكرة بالمنصات (بشرط ملامستها من الأعلى فقط)
+            this.physics.add.collider(ball, platforms, (ballObj, platObj) => {
+                // القفز للأعلى يحدث فقط إذا كانت الكرة تسقط للأسفل وتخترق سطح المنصة
+                if (ballObj.body.touching.down) {
+                    ballObj.setVelocityY(-480); // إعطاء قوة دفع ارتدادية قوية للأعلى
+                }
+            });
+        }
+
+        function update() {
+            if (isGameOver) return;
+
+            // 1. جعل الكاميرا تتبع صعود الكرة للأعلى بسلاسة وتمنع الهبوط
+            if (ball.y < cameraYMin) {
+                cameraYMin = ball.y;
+                this.cameras.main.scrollY = cameraYMin - this.scale.height / 2;
+            }
+
+            // 2. حساب الارتفاع الفعلي وتحديث العداد
+            let currentHeight = Math.floor((this.scale.height - ball.y) - 80);
+            if (currentHeight > score) {
+                score = currentHeight;
+                scoreText.setText(`الارتفاع: ${score}`);
+            }
+
+            // 3. إعادة توليد منصات جديدة بالأعلى وحذف المنصات القديمة بالأسفل لتأمين الذاكرة
+            platforms.children.iterate((plat) => {
+                if (plat && plat.y > this.cameras.main.scrollY + this.scale.height + 50) {
+                    // نقل المنصة القديمة لموقع جديد تماماً في الأعلى عشوائياً
+                    let nextY = cameraYMin - (this.scale.height / 2) - Phaser.Math.Between(20, 80);
+                    let nextX = Phaser.Math.Between(50, this.scale.width - 50);
+                    plat.setPosition(nextX, nextY);
+                    plat.body.updateFromGameObject();
+                }
+                return true;
+            });
+
+            // 4. شرط الخسارة: إذا سقطت الكرة أسفل شاشة الرؤية الحالية للكاميرا
+            if (ball.y > this.cameras.main.scrollY + this.scale.height + 40) {
+                gameOver();
+            }
+        }
+
+        function gameOver() {
+            isGameOver = true;
+            ball.setTint(0xff0000);
+            ball.setVelocity(0, 0);
+
+            document.getElementById('endMessage').innerText = `وصلت لارتفاع: ${score} متر!`;
+            
+            // شرط الفوز بالتحدي الكروي الاحترافي: الوصول لارتفاع 1500 متر
+            if (score >= 1500) {
+                document.getElementById('endTitle').innerText = "⚽ وحش الملاعب المحترف! 🏆";
+                const randomNum = Math.floor(1000 + Math.random() * 9000);
+                document.getElementById('promoCode').innerText = `CLASICO-JUMP-${randomNum}`;
+                document.getElementById('codeContainer').style.display = 'block';
+            } else {
+                document.getElementById('endTitle').innerText = "💥 سقطت الكرة! 💥";
+                document.getElementById('endMessage').innerText += "\n محتاج توصل لارتفاع 1500 متر علشان تفوز بنصف ساعة مجانية.";
+                document.getElementById('codeContainer').style.display = 'none';
+            }
+
+            document.getElementById('endScreen').style.display = 'flex';
+        }
+    </script>
+</body>
+</html>

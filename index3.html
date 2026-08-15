@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>بوابة ألعاب ميدو ونوح الشاملة</title>
+    <style>
+        body {
+            margin: 0; padding: 0;
+            background: #11141a;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            min-height: 100vh; user-select: none;
+            overflow-x: hidden; direction: rtl;
+        }
+        h2 { color: #fff; margin: 15px 0 5px 0; text-align: center; font-size: 22px; }
+        p { color: #aaa; margin: 0 0 25px 0; font-size: 14px; text-align: center; padding: 0 15px; }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            width: 90%;
+            max-width: 350px;
+        }
+
+        /* كروت الأقسام الرئيسية */
+        .main-btn {
+            background: #1f2430;
+            border: 2px solid #2d3548;
+            border-radius: 15px;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            cursor: pointer;
+            transition: transform 0.1s;
+            text-align: right;
+        }
+        .main-btn:active { transform: scale(0.97); }
+        
+        #btn-noah { border-right: 8px solid #ffcc00; }     
+        #btn-clasico { border-right: 8px solid #00bcff; }  
+        #btn-mido { border-right: 8px solid #00ffcc; }     
+
+        .main-btn img {
+            width: 50px; height: 50px;
+            object-fit: contain;
+            background: #fff; border-radius: 50%; padding: 5px;
+        }
+        .btn-info { display: flex; flex-direction: column; }
+        .btn-title { color: #fff; font-size: 18px; font-weight: bold; }
+        .btn-desc { color: #888; font-size: 12px; margin-top: 4px; }
+
+        /* شاشات القوائم الفرعية للألعاب */
+        .sub-menu {
+            display: none;
+            flex-direction: column;
+            gap: 12px;
+            width: 100%;
+        }
+        .game-link-btn {
+            background: #282f42;
+            color: #fff;
+            border: 1px solid #3d4763;
+            border-radius: 10px;
+            padding: 12px 20px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            text-align: center;
+            transition: background 0.2s;
+        }
+        .game-link-btn:active { background: #3d4763; transform: scale(0.98); }
+        
+        /* ألوان أزرار الألعاب حسب هوية المحل */
+        .noah-game { border-left: 5px solid #ffcc00; }
+        .clasico-game { border-left: 5px solid #00bcff; }
+        .mido-game { border-left: 5px solid #00ffcc; }
+
+        .back-btn {
+            background: #e74c3c;
+            color: #fff;
+            border: none;
+            border-radius: 25px;
+            padding: 10px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- الواجهة الرئيسية الكبرى -->
+    <div id="mainHub" class="container">
+        <h2>🎁 شبكة هدايا ميدو ونوح الشاملة 🎁</h2>
+        <p>اختر المكان التجاري المتواجد فيه الآن، لتظهر لك قائمة بجميع الألعاب المتاحة واكسب فوراً!</p>
+
+        <!-- كارت سوبر ماركت نوح -->
+        <div class="main-btn" id="btn-noah" onclick="showSubMenu('noah')">
+            <img src="basket.png" alt="Noah Market">
+            <div class="btn-info">
+                <div class="btn-title">سوبر ماركت نوح</div>
+                <div class="btn-desc">متاح (5 ألعاب): عجلة، كشط، أرفف، تجميع، ذاكرة</div>
+            </div>
+        </div>
+
+        <!-- كارت بلايستيشن El Clasico -->
+        <div class="main-btn" id="btn-clasico" onclick="showSubMenu('clasico')">
+            <img src="keeper.png" alt="El Clasico">
+            <div class="btn-info">
+                <div class="btn-title">بلايستيشن El Clasico</div>
+                <div class="btn-desc">متاح (2 لعبة): ضربات الجزاء وتحدي القفز الطائر</div>
+            </div>
+        </div>
+
+        <!-- كارت ميدو كاش -->
+        <div class="main-btn" id="btn-mido" onclick="showSubMenu('mido')">
+            <img src="safe.png" alt="Mido Cash">
+            <div class="btn-info">
+                <div class="btn-title">ميدو كاش للخدمات المالية</div>
+                <div class="btn-desc">متاح (2 لعبة): خزنة الحظ وصناديق التوجيه الموحدة</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- قائمة ألعاب سوبر ماركت نوح -->
+    <div id="menu-noah" class="container sub-menu">
+        <h2>🧺 ألعاب سوبر ماركت نوح 🧺</h2>
+        <p>اختر لعبتك المفضلة لتجميع النقاط والفوز بالخصم:</p>
+        <button class="game-link-btn noah-game" onclick="runGame('wheel.html')">🎡 لعبة عجلة الحظ الفورية</button>
+        <button class="game-link-btn noah-game" onclick="runGame('index2.html')">🎡 لعبة السلة</button>
+        <button class="game-link-btn noah-game" onclick="runGame('scratch.html')">💳 لعبة كارت الكشط والمسح</button>
+        <button class="game-link-btn noah-game" onclick="runGame('shelf.html')">🥫 لعبة تحدي ترتيب الأرفف</button>
+        <button class="game-link-btn noah-game" onclick="runGame('match.html')">🧩 لعبة الذاكرة ومطابقة المنتجات</button>
+        <button class="game-link-btn noah-game" onclick="runGame('link.html')">⚡ لعبة تفجير وتوصيل المنتجات</button>
+        <button class="back-btn" onclick="backToHub()">⬅️ رجوع للأقسام الرئيسية</button>
+    </div>
+
+    <!-- قائمة ألعاب بلايستيشن El Clasico -->
+    <div id="menu-clasico" class="container sub-menu">
+        <h2>🎮 ألعاب بلايستيشن El Clasico 🎮</h2>
+        <p>اختر التحدي الكروي المناسب لك للفوز بالوقت المجاني:</p>
+        <button class="game-link-btn clasico-game" onclick="runGame('playstation.html')">⚽ لعبة ضربات الجزاء السريعة</button>
+        <button class="game-link-btn clasico-game" onclick="runGame('doodle.html')">🚀 لعبة تحدي القفز بالكرة للأعلى</button>
+        <button class="back-btn" onclick="backToHub()">⬅️ رجوع للأقسام الرئيسية</button>
+    </div>
+
+    <!-- قائمة ألعاب ميدو كاش -->
+    <div id="menu-mido" class="container sub-menu">
+        <h2>💰 ألعاب محل ميدو كاش 💰</h2>
+        <p>اختر اللعبة السريعة للحصول على إعفاء الرسوم المادية:</p>
+        <button class="game-link-btn mido-game" onclick="runGame('midocash.html')">🔒 لعبة خزنة الحظ الرقمية</button>
+        <button class="game-link-btn mido-game" onclick="runGame('chests.html')">🎁 لعبة صناديق الحظ الموحدة</button>
+        <button class="back-btn" onclick="backToHub()">⬅️ رجوع للأقسام الرئيسية</button>
+    </div>
+    <script>
+        // دالة إخفاء الرئيسية وإظهار قائمة الألعاب المخصصة للمحل المختار
+        function showSubMenu(businessKey) {
+            document.getElementById('mainHub').style.display = 'none';
+            
+            // إخفاء أي قوائم فرعية أخرى احتياطياً
+            document.querySelectorAll('.sub-menu').forEach(menu => menu.style.display = 'none');
+            
+            // إظهار القائمة المطلوبة بسلاسة
+            document.getElementById(`menu-${businessKey}`).style.display = 'flex';
+        }
+
+        // دالة العودة للواجهة المركزية الكبرى
+        function backToHub() {
+            document.querySelectorAll('.sub-menu').forEach(menu => menu.style.display = 'none');
+            document.getElementById('mainHub').style.display = 'flex';
+        }
+
+        // دالة التوجيه الفعلي لملف اللعبة المستقل في المجلد بناءً على المسميات الدقيقة عندك
+        function runGame(fileName) {
+            window.location.href = fileName;
+        }
+    </script>
+</body>
+</html>

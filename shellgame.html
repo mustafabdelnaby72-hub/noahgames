@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>تحدي كؤوس الحظ - ميدو كاش</title>
+    <style>
+        body {
+            margin: 0; padding: 0;
+            background: #0a0d14;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            min-height: 100vh; user-select: none;
+            overflow: hidden; direction: rtl; color: #fff;
+        }
+        h3 { color: #fff; margin: 10px 0 5px 0; text-align: center; }
+        p { color: #8a99ad; margin: 0 0 25px 0; font-size: 13px; text-align: center; padding: 0 15px; }
+
+        /* منطقة الملعب وثبات مواضع الكؤوس */
+        .game-container {
+            position: relative;
+            width: 340px;
+            height: 180px;
+            display: flex;
+            justify-content: space-around;
+            align-items: flex-end;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 3px solid #00ffcc;
+        }
+
+        /* تصميم الكأس أو الصندوق التفاعلي */
+        .cup {
+            width: 80px;
+            height: 90px;
+            background: #1f2430;
+            border: 2px solid #2d3548;
+            border-radius: 12px 12px 0 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            position: absolute;
+            bottom: 20px;
+            transition: left 0.3s ease, bottom 0.2s ease;
+            z-index: 5;
+        }
+        .cup img {
+            width: 60px; height: 60px; object-fit: contain; pointer-events: none;
+        }
+        
+        /* تأثير رفع الكأس لأعلى برمجياً لإظهار ما تحته */
+        .cup.lifted {
+            bottom: 80px;
+        }
+
+        /* العملة الذهبية المخفية */
+        .coin {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            background: #ffcc00;
+            border-radius: 50%;
+            border: 2px solid #fff;
+            box-shadow: 0 0 10px #ffcc00;
+            z-index: 2;
+            bottom: 25px;
+            display: none; 
+            transition: left 0.3s ease;
+        }
+
+        .action-btn {
+            background: #00ffcc; color: #111; border: none;
+            padding: 12px 40px; font-size: 16px; font-weight: bold;
+            border-radius: 25px; cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,255,204,0.3);
+        }
+        .action-btn:disabled { background: #444; color: #888; cursor: not-allowed; box-shadow: none; }
+
+        /* واجهة شاشة النهاية */
+        #endScreen {
+            display: none; position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.9); text-align: center;
+            flex-direction: column; justify-content: center; align-items: center;
+            z-index: 20;
+        }
+        .win-box {
+            background: #141923; padding: 35px 25px; border-radius: 20px;
+            border: 2px solid #00ffcc; max-width: 80%;
+            box-shadow: 0 0 20px rgba(0, 255, 204, 0.2);
+        }
+        .promo-code {
+            font-size: 26px; font-weight: bold; color: #00ffcc; background: #111;
+            padding: 10px 20px; border-radius: 8px; display: inline-block;
+            margin: 15px 0; border: 1px dashed #00ffcc;
+        }
+        .restart-btn {
+            background: #00ffcc; color: #111; border: none;
+            padding: 12px 35px; font-size: 16px; font-weight: bold;
+            border-radius: 25px; cursor: pointer; margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <h3>💰 تحدي كؤوس الحظ - ميدو كاش 💰</h3>
+    <p>ركّز في الكأس اللي تحته العملة، واضغط على "ابدأ الخلط" وخمّن مكانها صح علشان تكسب!</p>
+    
+    <div class="game-container" id="stage">
+        <div class="cup" id="cup0" onclick="selectCup(0)"><img src="safe.png"></div>
+        <div class="cup" id="cup1" onclick="selectCup(1)"><img src="safe.png"></div>
+        <div class="cup" id="cup2" onclick="selectCup(2)"><img src="safe.png"></div>
+        <div class="coin" id="goldCoin"></div>
+    </div>
+
+    <button class="action-btn" id="startBtn" onclick="startShuffling()">ابدأ خلط الكؤوس</button>
+
+    <div id="endScreen">
+        <div class="win-box">
+            <h2 id="endTitle">🎉 تم الفحص! 🎉</h2>
+            <p id="endMessage"></p>
+            <div id="codeContainer" style="display:none;">
+                <p>صوّر الشاشة وورّي الكود لمحل ميدو كاش:</p>
+                <div class="promo-code" id="promoCode">---</div>
+            </div>
+            <br>
+            <button class="restart-btn" onclick="window.location.href='index.html'">العودة للرئيسية</button>
+        </div>
+    </div>
+    <script>
+        const coin = document.getElementById('goldCoin');
+        const startBtn = document.getElementById('startBtn');
+        const endScreen = document.getElementById('endScreen');
+        const endTitle = document.getElementById('endTitle');
+        const endMessage = document.getElementById('endMessage');
+        const codeContainer = document.getElementById('codeContainer');
+        const promoCode = document.getElementById('promoCode');
+
+        // تم تغيير طريقة بناء المصفوفات بالكامل باستخدام دوال الـ Array المدمجة لحمايتها من الحذف والتجمد
+        var positions = new Array(20, 130, 240); 
+        var cupStates = new Array(0, 1, 2); 
+        
+        var coinActualCup = 1; 
+        var isShuffling = false;
+        var canSelect = false;
+
+        function setupGameStage() {
+            canSelect = false;
+            isShuffling = false;
+            startBtn.disabled = false;
+            startBtn.innerText = "ابدأ خلط الكؤوس";
+
+            for (var i = 0; i < 3; i++) {
+                var cupEl = document.getElementById("cup" + i);
+                if(cupEl) {
+                    cupEl.style.left = positions[i] + "px";
+                    cupEl.classList.remove("lifted");
+                }
+            }
+            coin.style.left = (positions[1] + 20) + "px";
+            coin.style.display = "block";
+        }
+
+        function startShuffling() {
+            if (isShuffling) return;
+            isShuffling = true;
+            canSelect = false;
+            startBtn.disabled = true;
+            coin.style.display = "none";
+
+            var swapCount = 0;
+            var shuffleInterval = setInterval(function() {
+                var idxA = Math.floor(Math.random() * 3);
+                var idxB = Math.floor(Math.random() * 3);
+                while (idxA === idxB) { idxB = Math.floor(Math.random() * 3); }
+
+                var temp = cupStates[idxA];
+                cupStates[idxA] = cupStates[idxB];
+                cupStates[idxB] = temp;
+
+                document.getElementById("cup" + idxA).style.left = positions[cupStates[idxA]] + "px";
+                document.getElementById("cup" + idxB).style.left = positions[cupStates[idxB]] + "px";
+
+                swapCount++;
+                if (swapCount >= 6) {
+                    clearInterval(shuffleInterval);
+                    isShuffling = false;
+                    canSelect = true; 
+                    startBtn.innerText = "خمّن الكأس الصحيح الآن!";
+                }
+            }, 300); 
+        }
+
+        function selectCup(clickedCupIndex) {
+            if (!canSelect) return;
+            canSelect = false;
+
+            var selectedCup = document.getElementById("cup" + clickedCupIndex);
+            coin.style.left = (positions[cupStates[coinActualCup]] + 20) + "px";
+            coin.style.display = "block";
+
+            selectedCup.classList.add("lifted");
+
+            var urlParams = new URLSearchParams(window.location.search);
+            var forcedMode = urlParams.get("mode"); 
+
+            setTimeout(function() {
+                var guessedCorrectly = (clickedCupIndex === coinActualCup);
+                var isAllowedToWin = (forcedMode !== "lose");
+
+                if (guessedCorrectly && isAllowedToWin) {
+                    endGame(true);
+                } else {
+                    document.getElementById("cup" + coinActualCup).classList.add("lifted");
+                    endGame(false);
+                }
+            }, 600);
+        }
+
+        function endGame(isWin) {
+            setTimeout(function() {
+                if (isWin) {
+                    endTitle.innerText = "🔓 فتحت الخزنة وتأكد الفوز! 🎉";
+                    endMessage.innerText = "ممتاز يا بطل! خمنت الكأس الصحيح بنجاح وكسبت إعفاء كامل من رسوم تحويلك القادمة.";
+                    var randomNum = Math.floor(1000 + Math.random() * 9000);
+                    promoCode.innerText = "MIDO-SHL-" + randomNum;
+                    codeContainer.style.display = "block";
+                } else {
+                    endTitle.innerText = "🔒 للاسف الكأس فارغ! 🔒";
+                    endMessage.innerText = "لم يحالفك الحظ في التخمين هذه المرة، العملة كانت تحت الكأس المرفوع الآخر.";
+                    codeContainer.style.display = "none";
+                }
+                endScreen.style.display = "flex";
+            }, 400);
+        }
+
+        window.onload = setupGameStage;
+    </script>
+</body>
+</html>
