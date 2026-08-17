@@ -7,51 +7,50 @@
     <style>
         body {
             margin: 0; padding: 0;
-            background: #f4f4f9;
+            background: #0a0d14;
             font-family: 'Segoe UI', Arial, sans-serif;
             display: flex; flex-direction: column;
             align-items: center; justify-content: center;
             min-height: 100vh; user-select: none;
-            overflow: hidden;
-            direction: rtl;
+            overflow: hidden; direction: rtl; color: #fff;
         }
-        h3 { color: #333; margin: 5px 0; text-align: center; font-size: 18px; }
+        h3 { color: #fff; margin: 10px 0 5px 0; text-align: center; font-size: 18px; }
         #instruction { 
-            color: #2c3e50; font-size: 14px; font-weight: bold; 
-            text-align: center; margin-bottom: 10px; background: #ffeaa7;
-            padding: 8px 12px; border-radius: 10px; border: 1px solid #f1c40f;
+            color: #111; font-size: 13px; font-weight: bold; 
+            text-align: center; margin-bottom: 15px; background: #ffcc00;
+            padding: 10px 12px; border-radius: 10px; box-shadow: 0 0 10px rgba(255,204,0,0.2);
             max-width: 95%; line-height: 1.5;
         }
         #timer-ui {
             font-size: 18px; font-weight: bold; color: #d9534f;
-            background: #fff; padding: 4px 20px; border-radius: 20px;
-            margin-bottom: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            background: #141923; padding: 5px 20px; border-radius: 20px;
+            margin-bottom: 15px; border: 1px solid #222d3f;
         }
 
         .shelf-area {
-            width: 95%;
-            max-width: 480px;
+            width: 95%; max-width: 450px;
             display: flex; flex-direction: column; gap: 35px;
+            margin-top: 5px; margin-bottom: 25px;
         }
 
         .shelf {
             position: relative;
-            min-height: 70px; background: #fff;
+            min-height: 70px; background: #141923;
             border-radius: 8px; border-bottom: 12px solid #8e44ad; 
             display: flex; justify-content: center; align-items: flex-end;
-            flex-wrap: wrap; gap: 5px;
-            padding: 15px 5px 5px 5px; box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            flex-wrap: wrap; gap: 6px;
+            padding: 15px 5px 5px 5px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); border: 1px solid #222d3f;
         }
         .shelf-title {
             position: absolute; top: -20px; right: 5px;
-            font-size: 11px; color: #7f8c8d; font-weight: bold;
+            font-size: 10px; color: #8a99ad; font-weight: bold;
         }
 
         .product-slot {
             width: 52px; height: 52px;
             display: flex; align-items: center; justify-content: center;
             cursor: pointer; transition: transform 0.1s;
-            background: #fff; border: 1px solid #eee; border-radius: 6px;
+            background: #1a2232; border: 1px solid #2d3548; border-radius: 6px;
         }
         .product-slot img {
             width: 45px; height: 45px; object-fit: contain;
@@ -61,47 +60,42 @@
 
         .empty-slot {
             width: 52px; height: 52px;
-            border: 2px dashed #bdc3c7; border-radius: 6px;
-            background: rgba(236, 240, 241, 0.5);
+            border: 2px dashed #2d3548; border-radius: 6px;
+            background: rgba(20, 25, 35, 0.5);
             display: flex; align-items: center; justify-content: center;
         }
 
         #endScreen {
             display: none; position: absolute;
             top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0, 0, 0, 0.85); color: white; text-align: center;
+            background: rgba(0, 0, 0, 0.9); text-align: center;
             flex-direction: column; justify-content: center; align-items: center;
             z-index: 20;
         }
         .win-box {
-            background: #222; padding: 30px; border-radius: 15px;
+            background: #141923; padding: 35px 25px; border-radius: 20px;
             border: 2px solid #ffcc00; max-width: 80%;
-        }
-        .promo-code {
-            font-size: 28px; font-weight: bold; color: #ffcc00; background: #333;
-            padding: 10px 20px; border-radius: 8px; display: inline-block;
-            margin: 15px 0; border: 1px dashed #ffcc00;
         }
         .restart-btn {
             background: #ffcc00; color: #111; border: none;
-            padding: 12px 30px; font-size: 18px; font-weight: bold;
-            border-radius: 25px; cursor: pointer; margin-top: 15px;
+            padding: 12px 35px; font-size: 16px; font-weight: bold;
+            border-radius: 25px; cursor: pointer; margin-top: 20px;
         }
     </style>
 </head>
 <body>
 
-    <h3>🧺 تحدي ترتيب الأرفف الصعب - نوح ماركت 🧺</h3>
-    <div id="instruction">جاري حساب خطة الترتيب المعقدة...</div>
-    <div id="timer-ui">الوقت المتبقي: <span id="timer">12</span> ثانية</div>
+    <h3>🧺 تحدي ترتيب الأرفف - نوح ماركت 🧺</h3>
+    <div id="instruction">جاري تجهيز خطة الترتيب المعقدة...</div>
+    <div id="timer-ui">الوقت المتبقي: <span id="timer">15</span> ثانية</div>
 
     <div class="shelf-area">
-        <!-- الرف العلوي (يحتوي على 8 منتجات ملخبطة) -->
+        <!-- الرف العلوي (المستودع الذي يحتوي على السلع الـ 6 ملخبطة) -->
         <div class="shelf" id="topShelf">
-            <div class="shelf-title">المستودع (احذر السلع الزائدة!)</div>
+            <div class="shelf-title">المستودع العلوي (اضغط لنقل المنتج لأسفل)</div>
         </div>
 
-        <!-- الرف السفلي (يستوعب 6 منتجات مطلوبة فقط) -->
+        <!-- الرف السفلي (يحتوي على 6 أماكن فارغة تماماً) -->
         <div class="shelf" id="bottomShelf">
             <div class="shelf-title">رف العرض الفعلي (6 أماكن)</div>
             <div class="empty-slot" id="target0"></div>
@@ -113,16 +107,13 @@
         </div>
     </div>
 
+    <button class="back-btn" style="background: rgba(255,255,255,0.05); color: #ff6b6b; border: 1px solid #3d2328; border-radius: 30px; padding: 12px 45px; font-size: 14px; font-weight: bold; cursor: pointer;" onclick="window.location.href='index.html'">رجوع للبوابة ⬅️</button>
+
     <div id="endScreen">
         <div class="win-box">
-            <h2 id="endTitle">🎉 انتهى الوقت! 🎉</h2>
-            <p id="endMessage"></p>
-            <div id="codeContainer" style="display:none;">
-                <p>ورّي الكود ده للكاشير في السوبر ماركت:</p>
-                <div class="promo-code" id="promoCode">NOAH-HARD</div>
-            </div>
-            <br>
-            <button class="restart-btn" onclick="resetGame()">تحدي جديد</button>
+            <h2 style="color:#ff4757; font-size:22px;">⏰ للاسف انتهى الوقت! ⏰</h2>
+            <p style="font-size:14px; color:#ccc; line-height:1.6;">انتهت الـ 15 ثانية قبل إتمام ترتيب الـ 6 منتجات في أماكنها الصحيحة.</p>
+            <button class="restart-btn" onclick="window.location.href='index.html'">العودة للرئيسية</button>
         </div>
     </div>
     <script>
@@ -131,76 +122,85 @@
         const instruction = document.getElementById('instruction');
         const timerElement = document.getElementById('timer');
         const endScreen = document.getElementById('endScreen');
-        const endTitle = document.getElementById('endTitle');
-        const endMessage = document.getElementById('endMessage');
-        const codeContainer = document.getElementById('codeContainer');
-        const promoCode = document.getElementById('promoCode');
 
-        // مصفوفة الـ 8 منتجات الشاملة (6 للترتيب الأساسي + 2 للتشتيت والخداع)
-        const allItems = [
+        // مصفوفة الأصول الفنية الـ 6 المتوفرة بالكامل داخل مجلدك بالترتيب والأسماء الصحيحة
+        var items = new Array(
             { id: 'chips', name: 'شيبسي', img: 'item1.png' },
             { id: 'indomie', name: 'إندومي', img: 'item2.png' },
             { id: 'pepsi', name: 'بيبسي', img: 'item3.png' },
             { id: 'basket', name: 'سلة', img: 'basket.png' },
             { id: 'milk', name: 'لبن', img: 'item4.png' },
-            { id: 'juice', name: 'عصير', img: 'item5.png' },
-            { id: 'cheese', name: 'جبنة', img: 'item6.png' },
-            { id: 'water', name: 'مياه', img: 'item7.png' }
-        ];
+            { id: 'juice', name: 'عصير', img: 'item5.png' }
+        );
 
-        let targetPattern = []; 
-        let currentUserPattern = []; 
-        let timeLeft = 12; // 12 ثانية فقط لإشعال الحماس والسرعة
+        var targetPattern = new Array(); 
+        var currentUserPattern = new Array(); 
+        let timeLeft = 15;
         let timerInterval = null;
         let gameActive = true;
 
-        function shuffle(array) {
-            return array.sort(() => Math.random() - 0.5);
+        function shuffleArray(array) {
+            var currentIndex = array.length, randomIndex;
+            while (currentIndex != 0) {
+                randomIndex = Math.floor(Math.random() * currentIndex);
+                currentIndex--;
+                var temp = array[currentIndex];
+                array[currentIndex] = array[randomIndex];
+                array[randomIndex] = temp;
+            }
+            return array;
         }
 
         function startTimer() {
             clearInterval(timerInterval);
-            timerInterval = setInterval(() => {
+            timerInterval = setInterval(function() {
                 if (!gameActive) return;
                 timeLeft--;
                 timerElement.innerText = timeLeft;
-                if (timeLeft <= 0) endGame(false); 
+                if (timeLeft <= 0) {
+                    gameActive = false;
+                    clearInterval(timerInterval);
+                    endScreen.style.display = 'flex'; 
+                }
             }, 1000);
         }
 
         function initGame() {
-            topShelf.innerHTML = '<div class="shelf-title">المستودع (احذر السلع الزائدة!)</div>';
-            currentUserPattern = [];
-            timeLeft = 12;
+            topShelf.innerHTML = '<div class="shelf-title">المستودع العلوي (اضغط لنقل المنتج)</div>';
+            currentUserPattern = new Array();
+            timeLeft = 15;
             timerElement.innerText = timeLeft;
             gameActive = true;
 
-            for (let i = 0; i < 6; i++) {
-                const slot = document.getElementById(`target${i}`);
-                slot.innerHTML = '';
-                slot.className = 'empty-slot';
+            // تنظيف وإفراغ الـ 6 أماكن على الرف السفلي
+            for (var i = 0; i < 6; i++) {
+                var slot = document.getElementById('target' + i);
+                if(slot) {
+                    slot.innerHTML = '';
+                    slot.className = 'empty-slot';
+                }
             }
 
-            // 1. اختيار 6 منتجات عشوائية من أصل 8 لتكون هي النمط المطلوب ترتيبه
-            const shuffledPool = shuffle([...allItems]);
-            targetPattern = shuffledPool.slice(0, 6);
+            // 1. تحديد خطة الترتيب العشوائي للـ 6 سلع دفعة واحدة
+            var tempItems = shuffleArray(new Array(items, items, items, items, items, items));
+            targetPattern = tempItems;
+            
+            // صياغة جملة التعليمات الـ 6 المتتالية
+            var namesList = targetPattern.map(function(x) { return x.name; }).join(' ⬅️ ');
+            instruction.innerText = "الخطة: رتّب من اليمين للشمال ⬅️ [ " + namesList + " ]";
 
-            // صياغة جملة التعليمات الصعبة للترتيب المتتالي
-            const namesList = targetPattern.map(item => item.name).join(' ⬅️ ');
-            instruction.innerText = `الخطة: رتّب من اليمين للشمال ⬅️ [ ${namesList} ]`;
-
-            // 2. عرض الـ 8 منتجات كاملة بالرف العلوي ملخبطة (بما فيها السلعتين الزائدتين للتشتيت)
-            const scrambledAll = shuffle([...allItems]);
-            scrambledAll.forEach((item) => {
-                const product = document.createElement('div');
+            // 2. خلط السلع الـ 6 وعرضها متناثرة على الرف العلوي لبدء التحدي
+            var scrambledItems = shuffleArray(new Array(items, items, items, items, items, items));
+            scrambledItems.forEach(function(item) {
+                var product = document.createElement('div');
                 product.classList.add('product-slot');
                 product.dataset.id = item.id;
-                product.innerHTML = `<img src="${item.img}" alt="${item.name}">`;
+                product.innerHTML = "<img src='" + item.img + "' alt='" + item.name + "'>";
                 
-                product.addEventListener('click', function() {
+                product.onclick = function() {
                     if (!gameActive) return;
                     moveProductToBottom(item, product);
-                });
+                };
 
                 topShelf.appendChild(product);
             });
@@ -212,56 +212,45 @@
             if (currentUserPattern.length >= 6) return;
 
             currentUserPattern.push(item);
-            const currentPositionIndex = currentUserPattern.length - 1;
+            var currentPositionIndex = currentUserPattern.length - 1;
 
-            const targetSlot = document.getElementById(`target${currentPositionIndex}`);
-            targetSlot.className = 'product-slot'; 
-            targetSlot.innerHTML = `<img src="${item.img}" alt="${item.name}">`;
+            var targetSlot = document.getElementById('target' + currentPositionIndex);
+            if(targetSlot) {
+                targetSlot.className = 'product-slot'; 
+                targetSlot.innerHTML = "<img src='" + item.img + "' alt='" + item.name + "'>";
+            }
 
             productElement.style.visibility = 'hidden';
 
-            // الفحص عند تعبئة الـ 6 أماكن بالكامل
+            // فحص كود الفرز النهائي فور اكتمال الـ 6 سلع بالكامل
             if (currentUserPattern.length === 6) {
                 checkResult();
             }
         }
 
         function checkResult() {
-            let isCorrect = true;
-            for (let i = 0; i < 6; i++) {
+            gameActive = false;
+            clearInterval(timerInterval);
+
+            var isCorrect = true;
+            for (var i = 0; i < 6; i++) {
                 if (currentUserPattern[i].id !== targetPattern[i].id) {
                     isCorrect = false;
                     break;
                 }
             }
-            endGame(isCorrect);
+
+            // الفوز المتزامن: يحوله للبوابة لتحديد جائزة مريم دون تضارب نصوص
+           if (isCorrect) {
+    setTimeout(function() { window.location.href = 'index.html?mode=win'; }, 600);
+} else {
+    // بدلاً من فتح شاشة النهاية الداخلية القديمة، يحوله للبوابة لتظهر لافتة حظ أوفر النيون
+    window.location.href = 'index.html?mode=lose';
+}
+
         }
 
-        function endGame(isWin) {
-            gameActive = false;
-            clearInterval(timerInterval);
-
-            if (isWin) {
-                endTitle.innerText = "🏆 مبروك يا ملك التنظيم! 🏆";
-                endMessage.innerText = "تجاوزت الخداع البصري ورتبت الـ 6 منتجات بدقة فائقة قبل نهاية الوقت!";
-                const randomNum = Math.floor(1000 + Math.random() * 9000);
-                promoCode.innerText = `NOAH-BOSS-${randomNum}`;
-                codeContainer.style.display = 'block';
-            } else {
-                endTitle.innerText = "⏰ خسرت التحدي! ⏰";
-                endMessage.innerText = "الوقت انتهى أو اخترت منتجات زائدة مضللة. ركز في خطة اللوحة الصفراء وسرعة يدك!";
-                codeContainer.style.display = 'none';
-            }
-            endScreen.style.display = 'flex';
-        }
-
-        function resetGame() {
-            endScreen.style.display = 'none';
-            initGame();
-        }
-
-        createBoard = initGame; // توافقية التسميات للتهيئة
-        createBoard();
+        window.onload = initGame;
     </script>
 </body>
 </html>

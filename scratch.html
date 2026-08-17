@@ -6,178 +6,103 @@
     <title>امسح واكسب - نوح ماركت</title>
     <style>
         body { 
-            margin: 0; 
-            padding: 0; 
-            background: #f0f2f5; 
-            font-family: Arial, sans-serif; 
-            display: flex; 
-            flex-direction: column; 
-            align-items: center; 
-            justify-content: center; 
-            min-height: 100vh;
-            touch-action: none;
-            user-select: none;
+            margin: 0; padding: 0; background: #0a0d14; 
+            font-family: 'Segoe UI', Arial, sans-serif; 
+            display: flex; flex-direction: column; align-items: center; justify-content: center; 
+            min-height: 100vh; touch-action: none; user-select: none; direction: rtl; color: #fff;
         }
-        h3 { color: #333; margin-bottom: 5px; text-align: center; }
-        p { color: #666; margin-top: 0; margin-bottom: 20px; font-size: 14px; }
+        h3 { color: #fff; margin-bottom: 5px; text-align: center; font-size: 20px; }
+        p { color: #8a99ad; margin-top: 0; margin-bottom: 25px; font-size: 13px; text-align: center; padding: 0 10px; }
         
-        /* حاوية البطاقة الثابتة */
         .card-container {
-            position: relative;
-            width: 320px;
-            height: 320px;
-            background: #fff;
-            border-radius: 15px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
-            overflow: hidden;
+            position: relative; width: 290px; height: 290px;
+            background: rgba(20, 25, 35, 0.65); backdrop-filter: blur(10px);
+            border-radius: 18px; border: 1px solid #222d3f; overflow: hidden;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3); margin-bottom: 25px;
         }
 
-        /* الطبقة الخلفية التي تحتوي على المفاجأة واللوجو الجاهز */
+        /* الطبقة الخلفية الثابتة التي تظهر عند مسح الكارت */
         .reward-layer {
-            position: absolute;
-            top: 0; left: 0; width: 100%; height: 100%;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            text-align: center;
-            background: #fff;
-            z-index: 1;
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            text-align: center; background: #141923; z-index: 1;
         }
-        .reward-layer img {
-            width: 80px;
-            height: 80px;
-            margin-bottom: 15px;
-        }
-        .reward-text {
-            font-size: 22px;
-            font-weight: bold;
-            color: #27ae60;
-            padding: 0 10px;
-        }
-        .promo-code {
-            font-size: 24px;
-            font-weight: bold;
-            color: #2980b9;
-            margin-top: 10px;
-            border: 2px dashed #2980b9;
-            padding: 5px 15px;
-            border-radius: 5px;
-            background: #f8f9fa;
-        }
+        .reward-layer img { width: 90px; height: 90px; object-fit: contain; }
+        .reward-loading-text { font-size: 16px; font-weight: bold; color: #ffcc00; margin-top: 15px; }
 
-        /* الطبقة العلوية المراد كشطها */
+        /* الطبقة العلوية المراد كشطها بالماوس أو الإصبع */
         canvas {
-            position: absolute;
-            top: 0; left: 0;
-            width: 100%; height: 100%;
-            z-index: 2;
-            cursor: pointer;
-            border-radius: 15px;
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 2; cursor: pointer; border-radius: 18px;
         }
 
-        .btn {
-            margin-top: 25px;
-            background: #ffcc00;
-            color: #111;
-            border: none;
-            padding: 12px 35px;
-            font-size: 16px;
-            font-weight: bold;
-            border-radius: 25px;
-            cursor: pointer;
-            box-shadow: 0 4px 10px rgba(255,204,0,0.3);
-            display: none; /* تظهر فقط بعد انتهاء الكشط */
+        .back-hub-btn {
+            background: rgba(255,255,255,0.05); color: #ff6b6b; border: 1px solid #3d2328;
+            padding: 12px 45px; font-size: 15px; font-weight: bold; border-radius: 50px;
+            cursor: pointer; text-align: center; transition: 0.2s; width: 90%; max-width: 290px;
         }
+        .back-hub-btn:active { transform: scale(0.96); }
     </style>
 </head>
 <body>
 
-    <h3>🎁 كارت الحظ من نوح ماركت 🎁</h3>
-    <p>امسح الكارت بصباعك علشان تكتشف هديتك الفورية!</p>
+    <h3>💳 كارت الحظ الرقمي - نوح ماركت 🧺</h3>
+    <p>اسحب إصبعك أو الماوس فوق الكارت الرمادي لتمسحه وتكتشف مفاجأة مريم اليوم!</p>
 
     <div class="card-container">
-        <!-- الواجهة الخلفية (الجائزة) -->
+        <!-- الواجهة الخلفية الثابتة للبراند الخاص بك -->
         <div class="reward-layer">
             <img src="basket.png" alt="لوجو نوح ماركت">
-            <div class="reward-text" id="prizeText">جاري تجهيز الهدية...</div>
-            <div class="promo-code" id="codeText">------</div>
+            <div class="reward-loading-text">جاري فحص الهدية الموحدة...</div>
         </div>
-        <!-- الواجهة الأمامية (الطبقة القابلة للكشط) -->
+        <!-- الواجهة الأمامية القابلة للكشط -->
         <canvas id="scratchCanvas"></canvas>
     </div>
 
-    <button class="btn" id="nextBtn" onclick="resetCard()">جرب كارت تاني</button>
+    <button class="back-hub-btn" onclick="window.location.href='index.html'">رجوع للبوابة ⬅️</button>
     <script>
         const canvas = document.getElementById('scratchCanvas');
         const ctx = canvas.getContext('2d');
-        const prizeText = document.getElementById('prizeText');
-        const codeText = document.getElementById('codeText');
-        const nextBtn = document.getElementById('nextBtn');
 
-        // ضبط أحجام لوحة الرسم لتطابق الحاوية تماماً
-        canvas.width = 320;
-        canvas.height = 320;
+        canvas.width = 290;
+        canvas.height = 290;
 
         let isDrawing = false;
         let isRevealed = false;
 
-        // قائمة الجوائز العشوائية المتاحة في السوبر ماركت
-        const prizes = [
-            { text: "خصم 5 جنيه على طلبك", code: "NOAH-SCR5" },
-            { text: "كيس شيبسي عائلي مجاناً", code: "NOAH-CHIPS" },
-            { text: "خصم 10 جنيه للمشتريات", code: "NOAH-SCR10" },
-            { text: "كانز بيبسي مجاناً مع الفاتورة", code: "NOAH-PEPSI" }
-        ];
-
-        // دالة تهيئة وبناء كارت جديد
-        function initCard() {
+        function initScratchCard() {
             isRevealed = false;
-            nextBtn.style.display = "none";
             canvas.style.pointerEvents = "auto";
 
-            // اختيار جائزة عشوائية وتثبيتها في الخلفية
-            const randomPrize = prizes[Math.floor(Math.random() * prizes.length)];
-            const randomNum = Math.floor(1000 + Math.random() * 9000);
-            
-            prizeText.innerText = randomPrize.text;
-            codeText.innerText = `${randomPrize.code}-${randomNum}`;
-
-            // رسم الطبقة الرمادية العلوية القابلة للكشط
-            ctx.fillStyle = '#b0b0b0'; 
+            // رسم الطبقة العلوية الرمادية النيون التفاعلية
+            ctx.fillStyle = '#222d3f'; 
             ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-            // رسم تأثير جمالي خطوط متقاطعة فوق الرمادي
-            ctx.strokeStyle = '#999999';
+            // رسم تأثير خطوط الماتريكس التجميلية فوق الكارت
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.03)';
             ctx.lineWidth = 1;
-            for(let i=0; i<canvas.width; i+=20){
+            for(let i=0; i<canvas.width; i+=15){
                 ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, canvas.height); ctx.stroke();
                 ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(canvas.width, i); ctx.stroke();
             }
 
-            // كتابة نص ترويجي فوق الكارت الممسوح
+            // كتابة نصوص دعائية نيون فوق كارت المسح
             ctx.fillStyle = '#ffffff';
             ctx.font = 'bold 20px Arial';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
             ctx.fillText('Noah Market', canvas.width / 2, canvas.height / 2 - 15);
-            ctx.font = '14px Arial';
-            ctx.fillText('امسح هنا للكشف عن المفاجأة', canvas.width / 2, canvas.height / 2 + 15);
+            ctx.fillStyle = '#ffcc00';
+            ctx.font = '13px Arial';
+            ctx.fillText('امسح هنا للكشف عن المفاجأة', canvas.width / 2, canvas.height / 2 + 18);
         }
 
-        // إحداثيات الرسم والتحكم بالماوس واللمس الفعلي
         function getCoordinates(e) {
             const rect = canvas.getBoundingClientRect();
             if (e.touches && e.touches.length > 0) {
-                return {
-                    x: e.touches[0].clientX - rect.left,
-                    y: e.touches[0].clientY - rect.top
-                };
+                return { x: e.touches[0].clientX - rect.left, y: e.touches[0].clientY - rect.top };
             } else {
-                return {
-                    x: e.clientX - rect.left,
-                    y: e.clientY - rect.top
-                };
+                return { x: e.clientX - rect.left, y: e.clientY - rect.top };
             }
         }
 
@@ -193,57 +118,56 @@
 
         function scratch(e) {
             if (!isDrawing || isRevealed) return;
-
             const coords = getCoordinates(e);
 
-            // تشغيل محرك التفريغ الشفاف (كشط الطبقة العلوية)
+            // تفعيل دالة مسح وقص البكسلات برمجياً لتصبح شفافة ونرى ما تحتها
             ctx.globalCompositeOperation = 'destination-out';
             ctx.beginPath();
-            ctx.arc(coords.x, coords.y, 25, 0, Math.PI * 2); // نصف قطر فرشاة المسح 25 بكسل
+            ctx.arc(coords.x, coords.y, 24, 0, Math.PI * 2); // نصف قطر أداة المسح 24 بكسل مريح للإصبع
             ctx.fill();
         }
 
-        // دالة حساب المساحة الممسوحة لفتح الجائزة آلياً إذا مسح 50% من الكارت
+        // دالة فحص نسبة المساحة الممسوحة لضمان عدم تعليق الذاكرة
         function checkScratchPercentage() {
             const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
             const pixels = imageData.data;
             let clearedPixels = 0;
 
-            // الفحص قفزاً كل 4 بكسل لضمان السرعة القصوى وعدم جمود المعالج
+            // فحص عينات البكسلات قفزاً كل 16 بكسر لضمان أعلى سرعة للموبايل ومستحيل تهنج
             for (let i = 3; i < pixels.length; i += 16) {
-                if (pixels[i] === 0) {
-                    clearedPixels++;
-                }
+                if (pixels[i] === 0) { clearedPixels++; }
             }
 
             const totalSampledPixels = pixels.length / 16;
             const percentage = (clearedPixels / totalSampledPixels) * 100;
 
-            // إذا مسح الزبون أكثر من 45% من الكارت نقوم بإخفاء الكافناس كلياً لإبراز الهدية
+            // إذا مسح الزبون أكثر من 45% من مساحة الكارت، نقوم بمسحه كاملاً وتوجيهه تلقائياً للبوابة
             if (percentage >= 45) {
                 isRevealed = true;
-                ctx.clearRect(0, 0, canvas.width, canvas.height); // مسح الباقي آلياً
-                canvas.style.pointerEvents = "none"; // إلغاء التحكم
-                nextBtn.style.display = "inline-block"; // إظهار زر إعادة المحاولة
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                canvas.style.pointerEvents = "none";
+                
+                // تحويل تلقائي فوري بعد 800 مللي ثانية ليعود العميل للبوابة ويعرف نتيجته الموحدة عند مريم
+                setTimeout(function() {
+                    const urlParams = new URLSearchParams(window.location.search);
+const forcedMode = urlParams.get('mode');
+window.location.href = "index.html?mode=" + forcedMode;
+
+                }, 800);
             }
         }
 
-        // ربط الأحداث المشتركة للكمبيوتر والموبايل بشكل آمن ومغلف
+        // ربط الأحداث والأذونات للموبايل والكمبيوتر بثبات تامي
         canvas.addEventListener('mousedown', startScratching);
         canvas.addEventListener('mousemove', scratch);
         window.addEventListener('mouseup', stopScratching);
 
-        canvas.addEventListener('touchstart', (e) => { e.preventDefault(); startScratching(e); }, { passive: false });
-        canvas.addEventListener('touchmove', (e) => { e.preventDefault(); scratch(e); }, { passive: false });
+        canvas.addEventListener('touchstart', function(e) { e.preventDefault(); startScratching(e); }, { passive: false });
+        canvas.addEventListener('touchmove', function(e) { e.preventDefault(); scratch(e); }, { passive: false });
         window.addEventListener('touchend', stopScratching);
 
-        function resetCard() {
-            ctx.globalCompositeOperation = 'source-over'; // إعادة ضبط المحرك لوضعه الطبيعي
-            initCard();
-        }
-
-        // تشغيل اللعبة عند التحميل
-        initCard();
+        // تشغيل كود التهيئة الفوري للكارت عند التحميل
+        initScratchCard();
     </script>
 </body>
 </html>

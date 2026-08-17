@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>مجلة عروض نوح ماركت التفاعلية</title>
+    <style>
+        :root {
+            --noah-color: #ffcc00;
+            --mido-color: #00ffcc;
+            --bg-color: #0a0d14;
+            --card-bg: rgba(20, 25, 35, 0.7);
+            --border-color: #222d3f;
+            --danger-color: #ff4757;
+        }
+        
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        
+        body {
+            margin: 0; padding: 0;
+            background: radial-gradient(circle at center, #0f172a 0%, var(--bg-color) 100%);
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            display: flex; flex-direction: column; align-items: center;
+            min-height: 100vh; user-select: none; overflow-x: hidden;
+            direction: rtl; color: #fff; padding-bottom: 30px;
+        }
+
+        .container {
+            display: flex; flex-direction: column; gap: 14px;
+            width: 92%; max-width: 360px; animation: fadeIn 0.4s ease-out;
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+
+        .header { display: flex; justify-content: space-between; align-items: center; width: 100%; padding: 15px 5px 2px 5px; }
+        .header-title { font-size: 18px; font-weight: 800; }
+        .back-btn {
+            background: rgba(255,255,255,0.04); color: #cbd5e1; border: 1px solid var(--border-color);
+            padding: 6px 14px; border-radius: 20px; font-size: 11px; font-weight: bold; cursor: pointer;
+        }
+
+        /* تيمر عداد عروض الفلاش التنازلي الحقيقي */
+        .flash-sale-box {
+            background: rgba(231, 76, 60, 0.08); border: 1px solid rgba(231, 76, 60, 0.2);
+            border-radius: 14px; padding: 12px; text-align: center; width: 100%;
+            box-shadow: 0 4px 15px rgba(231, 76, 60, 0.05);
+        }
+        .flash-title { font-size: 14px; font-weight: bold; color: var(--danger-color); margin-bottom: 6px; }
+        .countdown-timer { font-family: monospace; font-size: 24px; font-weight: 800; color: #fff; letter-spacing: 1px; text-shadow: 0 0 10px rgba(255,255,255,0.1); }
+
+        /* لافتة تحدي المنتج السحري المخفي */
+        .hunt-banner {
+            background: var(--card-bg); border: 1px dashed var(--mido-color);
+            border-radius: 12px; padding: 10px; font-size: 11px; text-align: center; color: #cbd5e1; line-height: 1.4;
+        }
+
+        /* كروت تحطيم الأسعار البصرية وعرض العروض السحرية */
+        .offers-list { display: flex; flex-direction: column; gap: 14px; width: 100%; }
+        
+        .offer-card {
+            background: var(--card-bg); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+            border: 1px solid var(--border-color); border-radius: 16px; padding: 14px;
+            display: flex; align-items: center; gap: 15px; position: relative; overflow: hidden;
+        }
+        .offer-card img { width: 70px; height: 70px; object-fit: contain; }
+        .offer-details { display: flex; flex-direction: column; flex: 1; }
+        .offer-title { font-size: 13.5px; font-weight: bold; color: #fff; }
+        
+        /* هندسة كروت مقارنة الأسعار المائلة */
+        .price-smasher { display: flex; gap: 10px; margin: 6px 0 10px 0; align-items: center; }
+        .price-old { font-size: 12px; color: #64748b; text-decoration: line-through; }
+        .price-new { font-size: 16px; font-weight: 800; color: var(--noah-color); text-shadow: 0 0 8px rgba(255,204,0,0.2); }
+
+        .book-btn {
+            background: #171f2e; color: #fff; border: 1px solid #25334a;
+            padding: 8px 16px; border-radius: 10px; font-size: 12px; font-weight: bold;
+            cursor: pointer; transition: 0.1s; text-align: center; width: fit-content;
+        }
+        .book-btn:active { transform: scale(0.95); background: var(--border-color); }
+
+        /* تأثير كشط ومسح عروض الفلاش السرية للزجاج الشفاف */
+        .secret-blur-layer {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(30, 41, 59, 0.85); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px);
+            z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center;
+            cursor: pointer; transition: opacity 0.4s ease, visibility 0.4s ease;
+        }
+        .secret-blur-layer.revealed { opacity: 0; visibility: hidden; pointer-events: none; }
+
+        /* كائن النيشان واللوجو السحري المخفي عشوائياً */
+        .hidden-magic-logo {
+            width: 20px; height: 20px; object-fit: contain; opacity: 0.25;
+            cursor: pointer; position: absolute; z-index: 2;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- ترويسة مجلة العروض وزر العودة للبوابة المركزية -->
+        <div class="header">
+            <div class="header-title">📰 مجلة العروض التفاعلية</div>
+            <button class="back-btn" onclick="window.location.href='index.html'">➡️ البوابة الرئيسية</button>
+        </div>
+
+        <!-- 1️⃣ عداد عروض الفلاش التنازلي المرتبط بالوقت الحقيقي وساعة الهاتف -->
+        <div class="flash-sale-box">
+            <div class="flash-title">⚡ عروض الفلاش السريعة! تنتهي خلال:</div>
+            <div class="countdown-timer" id="flashTimer">00:00:00</div>
+        </div>
+
+        <!-- لافتة التحدي التفاعلية للبحث عن شعار نوح ماركت السحري المخفي عشوائياً -->
+        <div class="hunt-banner">
+            🎯 <b>تحدي المنتج السحري:</b> هناك شعار صغير لنوح ماركت مخفي عشوائياً وسط العروض اليوم! ابحث عنه بذكاء وانقره فوراً لتفعيل قفزة حماسية فائزة في حسابك!
+        </div>
+
+        <!-- قائمة كروت العروض التفاعلية المحمية والمدمجة بالكامل مع السلة الموحدة -->
+        <div class="offers-list" id="offersContainer">
+            
+            <!-- الكارت الأول: عرض الفلاش السري المغطى بالطبقة الزجاجية القابلة للكشط والنقر الفوري -->
+            <div class="offer-card" style="border-color: var(--danger-color);">
+                <div class="secret-blur-layer" id="secretLayer0" onclick="revealSecretOffer(0)">
+                    <span style="font-size: 24px;">🔒</span>
+                    <span style="font-size: 11px; font-weight: bold; color: var(--noah-color); margin-top: 4px;">انقر هنا لكشط وفتح عرض الساعة السري!</span>
+                </div>
+                <img src="item3.png" alt="Pepsi Box">
+                <div class="offer-details">
+                    <div class="offer-title">كرتونة كانز بيبسي (٢٤ قطعة) 🥫</div>
+                    <div class="price-smasher">
+                        <span class="price-old">برة: ٢٦0 ج ❌</span>
+                        <span class="price-new">نوح: ١٩٥ ج 🔥</span>
+                    </div>
+                    <!-- إسناد رقم id فرعي 101 لمنع التداخل مع منتجات المتجر التقليدية -->
+                    <button class="book-btn" onclick="bookOfferItem(101, 'كرتونة كانز بيبسي (عرض مجلة)', 195)">احجز العرض 🛒</button>
+                </div>
+            </div>
+
+            <!-- الكارت الثاني: كارت عرض أساسيات المنزل المقارن بـ Price Smasher -->
+            <div class="offer-card">
+                <img src="item4.png" alt="Milk">
+                <div class="offer-details">
+                    <div class="offer-title">لبن جهينة كامل الدسم (عرض ٣ قطع) 🥛</div>
+                    <div class="price-smasher">
+                        <span class="price-old">برة: ١٢٦ ج ❌</span>
+                        <span class="price-new">نوح: ١٠٥ ج 🔥</span>
+                    </div>
+                    <button class="book-btn" onclick="bookOfferItem(102, 'عرض ٣ قطع لبن جهينة (مجلة)', 105)">احجز العرض 🛒</button>
+                </div>
+            </div>
+
+            <!-- الكارت الثالث: كارت عرض المقرمشات العائلية بخصم حارق -->
+            <div class="offer-card">
+                <img src="item1.png" alt="Chips Jumbo">
+                <div class="offer-details">
+                    <div class="offer-title">شيبسي عائلي جامبو (عرض قطعتين + قطعة) 🥔</div>
+                    <div class="price-smasher">
+                        <span class="price-old">برة: ٤٥ ج ❌</span>
+                        <span class="price-new">نوح: ٣0 ج 🔥</span>
+                    </div>
+                    <button class="book-btn" onclick="bookOfferItem(103, 'عرض ٣ أكياس شيبسي جامبو (مجلة)', 30)">احجز العرض 🛒</button>
+                </div>
+            </div>
+
+            <!-- الكارت الرابع: كارت عرض كارتونة الإندومي الكاملة -->
+            <div class="offer-card">
+                <img src="item2.png" alt="Indomie Box">
+                <div class="offer-details">
+                    <div class="offer-title">علبة إندومي خضار جامبو (كارتونة كاملة) 🍜</div>
+                    <div class="price-smasher">
+                        <span class="price-old">برة: ٣٢0 ج ❌</span>
+                        <span class="price-new">نوح: ٢65 ج 🔥</span>
+                    </div>
+                    <button class="book-btn" onclick="bookOfferItem(104, 'كارتونة إندومي خضار كاملة (مجلة)', 265)">احجز العرض 🛒</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    <script>
+        // 1️⃣ محرك عداد عروض الفلاش التنازلي المرتبط بساعة الموبايل لمنع التصفير عند الريفريش
+        function startFlashTimer() {
+            var timerEl = document.getElementById('flashTimer');
+            if (!timerEl) return;
+
+            setInterval(function() {
+                var now = new Date();
+                var endOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59);
+                
+                var diff = endOfDay.getTime() - now.getTime();
+                if (diff <= 0) {
+                    timerEl.innerText = "00:00:00";
+                    return;
+                }
+
+                var hours = Math.floor(diff / (1000 * 60 * 60));
+                var minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                var seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+                if (hours < 10) hours = "0" + hours;
+                if (minutes < 10) minutes = "0" + minutes;
+                if (seconds < 10) seconds = "0" + seconds;
+
+                timerEl.innerText = hours + ":" + minutes + ":" + seconds;
+            }, 1000);
+        }
+
+        // 2️⃣ منطق كشط ومسح العرض الزجاجي السري بنعومة (Fade Out) عند النقرة الأولى
+        function revealSecretOffer(layerIndex) {
+            var layer = document.getElementById('secretLayer' + layerIndex);
+            if (layer) {
+                layer.classList.add('revealed'); 
+            }
+        }
+
+        // 3️⃣ الحل البرمجي المتكامل: حجز السلعة ككائن بالاسم والكمية ودمجها مباشرة في السلة الكلية للموقع
+        function bookOfferItem(offerId, offerTitle, discountPrice) {
+            // جلب السلة الكلية الموحدة الحالية المخزنة في ذاكرة الهاتف من موقع الماركت
+            var savedCart = localStorage.getItem('noah_market_global_cart');
+            var globalCart = savedCart ? JSON.parse(savedCart) : {};
+
+            // حقن السلعة المحجوزة من المجلة بالاسم والعدد داخل الكائن الموحد
+            if (globalCart[offerId]) {
+                globalCart[offerId].qty += 1;
+            } else {
+                globalCart[offerId] = {
+                    title: offerTitle,
+                    price: discountPrice,
+                    qty: 1
+                };
+            }
+
+            // حفظ السلة المحدثة كلياً بالـ Storage المشترك ليقرأها المتجر ديناميكياً فوراً
+            localStorage.setItem('noah_market_global_cart', JSON.stringify(globalCart));
+            
+            alert("🛒 ممتاز! تم حجز: [" + offerTitle + "]. العرض مضاف الآن بالاسم والكمية داخل لوحة السلة بموقع الماركت، وتقدر تعدله أو تحذفه من هناك!");
+        }
+
+        // 4️⃣ محرك تحدي البحث عن "المنتج السحري المخفي" وتوليد مكانه عشوائياً وسط الكروت لمنع التكرار
+        function spawnHiddenMagicLogo() {
+            var cards = document.querySelectorAll('.offer-card');
+            if (cards.length === 0) return;
+
+            var randomCardIndex = Math.floor(Math.random() * cards.length);
+            var targetCard = cards[randomCardIndex];
+
+            var magicLogo = document.createElement('img');
+            magicLogo.src = 'basket.png'; 
+            magicLogo.classList.add('hidden-magic-logo');
+
+            magicLogo.style.top = Math.floor(Math.random() * 40 + 10) + 'px';
+            magicLogo.style.left = Math.floor(Math.random() * 40 + 10) + 'px';
+
+            magicLogo.onclick = function(e) {
+                e.stopPropagation(); 
+                this.style.opacity = "1";
+                this.style.transform = "scale(1.4)";
+                
+                alert("🎯 عبقري! عثرت على شعار نوح ماركت المخفي السحري! سيتم تحويلك الآن لقائمة ألعاب الماركت لربح هديتك الشروطية الفورية من مريم!");
+                
+                setTimeout(function() {
+                    window.location.href = 'index.html?section=noah';
+                }, 600);
+            };
+
+            targetCard.appendChild(magicLogo);
+        }
+
+        window.onload = function() {
+            startFlashTimer();
+            spawnHiddenMagicLogo();
+        };
+    </script>
+</body>
+</html>

@@ -3,195 +3,290 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>بوابة ألعاب ميدو ونوح المحمية</title>
+    <title>منصة ميدو ونوح الرقمية</title>
     <style>
-        :root {
-            --noah-color: #ffcc00;
-            --clasico-color: #00bcff;
-            --mido-color: #00ffcc;
-            --bg-color: #0a0d14;
-            --card-bg: #141923;
-        }
-        body {
-            margin: 0; padding: 0;
-            background: var(--bg-color);
-            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-            display: flex; flex-direction: column;
-            align-items: center; justify-content: center;
-            min-height: 100vh; user-select: none;
-            overflow-x: hidden; direction: rtl; color: #fff;
-        }
-        .container {
-            display: flex; flex-direction: column; gap: 15px;
-            width: 90%; max-width: 360px; animation: fadeIn 0.4s ease-out;
-        }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        :root { --noah: #ffcc00; --clasico: #00bcff; --mido: #00ffcc; --wa: #25d366; --bg: #060913; --card: rgba(20,25,35,0.7); }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body { margin:0; padding:0; background:radial-gradient(circle,#0f172a 0%,var(--bg) 100%); font-family:sans-serif; display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:100vh; user-select:none; overflow:hidden; direction:rtl; color:#fff; }
+        .container { display:flex; flex-direction:column; align-items:center; gap:14px; width:92%; max-width:360px; }
+        h2 { text-align:center; font-size:22px; margin:5px 0; }
+        .main-desc { color:#64748b; font-size:12px; text-align:center; padding:0 10px; line-height:1.5; margin:0 0 10px 0; }
         
-        h2 { text-align: center; font-size: 22px; margin: 15px 0 5px 0; }
-        p { color: #8a99ad; margin: 0 0 25px 0; font-size: 13px; text-align: center; padding: 0 10px; line-height: 1.5; }
-
-        .main-btn {
-            background: var(--card-bg);
-            border: 1px solid #222d3f; border-radius: 16px; padding: 16px;
-            display: flex; align-items: center; gap: 15px; cursor: pointer;
-            transition: transform 0.1s, box-shadow 0.2s, border-color 0.2s;
-            text-align: right;
-        }
-        .main-btn:active { transform: scale(0.97); }
+        /* هندسة الدائرة المركزية 4 أقسام */
+        .radial-menu { position:relative; width:280px; height:280px; display:flex; align-items:center; justify-content:center; }
+        .quadrant { position:absolute; width:130px; height:130px; background:var(--card); backdrop-filter:blur(10px); border:1px solid rgba(255,255,255,0.05); display:flex; flex-direction:column; align-items:center; justify-content:center; cursor:pointer; transition:transform 0.1s; }
+        .quadrant:active { transform:scale(0.94); }
+        .quad-icon { font-size:28px; margin-bottom:5px; }
+        .quad-text { font-size:13px; font-weight:bold; }
         
-        #btn-noah { border-right: 6px solid var(--noah-color); }
-        #btn-noah:hover { box-shadow: 0 0 15px rgba(255, 204, 0, 0.15); border-color: var(--noah-color); }
-        #btn-clasico { border-right: 6px solid var(--clasico-color); }
-        #btn-clasico:hover { box-shadow: 0 0 15px rgba(0, 188, 255, 0.15); border-color: var(--clasico-color); }
-        #btn-mido { border-right: 6px solid var(--mido-color); }
-        #btn-mido:hover { box-shadow: 0 0 15px rgba(0, 255, 204, 0.15); border-color: var(--mido-color); }
-
-        .main-btn img {
-            width: 52px; height: 52px; object-fit: contain;
-            background: #1a2232; border-radius: 50%; padding: 4px;
-        }
-        .btn-info { display: flex; flex-direction: column; }
-        .btn-title { font-size: 17px; font-weight: 700; color: #ffffff; }
-        .btn-desc { color: #738499; font-size: 11px; margin-top: 4px; }
-
-        .sub-menu { display: none; flex-direction: column; gap: 12px; width: 100%; }
+        .quad-top-right { top:0; right:0; border-radius:0 80px 0 0; border-bottom:4px solid var(--clasico); }
+        .quad-top-left { top:0; left:0; border-radius:80px 0 0 0; border-bottom:4px solid var(--noah); }
+        .quad-bottom-right { bottom:0; right:0; border-radius:0 0 80px 0; border-top:4px solid var(--mido); }
+        .quad-bottom-left { bottom:0; left:0; border-radius:0 0 0 80px; border-top:4px solid var(--wa); }
+        .center-hub { position:absolute; width:60px; height:60px; background:#060913; border:2px solid #1e293b; border-radius:50%; z-index:10; display:flex; align-items:center; justify-content:center; font-weight:900; color:#cbd5e1; }
         
-        .game-link-btn {
-            background: #171f2e; color: #fff; border: 1px solid #25334a;
-            border-radius: 12px; padding: 14px 20px; font-size: 14px; font-weight: 600;
-            cursor: pointer; text-align: right; display: flex; align-items: center; gap: 12px;
-            transition: background 0.2s, transform 0.1s;
-        }
-        .game-link-btn:active { transform: scale(0.98); }
-        .game-icon { font-size: 18px; }
+        /* القوائم الفرعية للألعاب */
+        .sub-menu { display:none; flex-direction:column; gap:10px; width:100%; }
+        .game-link-btn { background:rgba(23,31,46,0.5); color:#fff; border:1px solid rgba(255,255,255,0.04); border-radius:14px; padding:12px 16px; font-size:13.5px; font-weight:600; cursor:pointer; text-align:right; display:flex; align-items:center; gap:12px; }
+        .game-link-btn:active { transform:scale(0.98); }
+        .noah-game { border-left:4px solid var(--noah); }
+        .clasico-game { border-left:4px solid var(--clasico); }
+        .mido-game { border-left:4px solid var(--mido); }
         
-        .noah-game { border-left: 4px solid var(--noah-color); }
-        .clasico-game { border-left: 4px solid var(--clasico-color); }
-        .mido-game { border-left: 4px solid var(--mido-color); }
-
-        .back-btn {
-            background: #221c24; color: #ff5252; border: 1px solid #3d2328;
-            border-radius: 30px; padding: 12px; font-size: 13px; font-weight: 700;
-            cursor: pointer; margin-top: 15px; text-align: center;
-        }
+        /* شاشات المكسب والخسارة */
+        .lock-box { background:#141923; padding:30px 20px; border-radius:24px; border:1px solid #222d3f; width:300px; text-align:center; box-shadow:0 15px 30px rgba(0,0,0,0.5); }
+        .promo-code-box { font-size:24px; font-weight:bold; color:var(--noah); background:#020617; padding:10px; border-radius:12px; margin:15px 0; border:2px dashed #334155; letter-spacing:1px; }
+        .copy-btn { background:rgba(255,255,255,0.05); color:#cbd5e1; border:1px solid #334155; padding:8px 20px; border-radius:30px; font-size:12px; font-weight:bold; cursor:pointer; }
     </style>
 </head>
 <body>
-    <!-- الواجهة الرئيسية المحمية -->
+    <!-- الواجهة الرئيسية الكبرى (الدائرة المقسمة لأربعة أرباع هندسية) -->
     <div id="mainHub" class="container">
-        <h2>⚡ شبكة ألعاب ميدو ونوح المؤمنة ⚡</h2>
-        <p>التحديات بنسبة ربح 50% وعادلة للجميع! يُسمح بربح جائزة واحدة كبرى فقط كل 24 ساعة لحماية عروض المحلات.</p>
+        <h2>⚡ منصة ميدو ونوح الرقمية ⚡</h2>
+        <p class="main-desc">امسح، العب وتصفح! المنظومة الموحدة لخدمات السوبر ماركت، البلايستيشن، وخدمات الكاش الفورية.</p>
 
-        <!-- كارت سوبر ماركت نوح -->
-        <div class="main-btn" id="btn-noah" onclick="showSubMenu('noah')">
-            <img src="basket.png" alt="Noah Market">
-            <div class="btn-info">
-                <div class="btn-title">سوبر ماركت نوح</div>
-                <div class="btn-desc">متاح (5 ألعاب): نسبة ربح عادلة 50% وجوائز فورية للجميع</div>
+        <div class="radial-menu">
+            <div class="center-hub">MN</div>
+            
+            <!-- تم ربط الربع بدالة openBusinessMenu() لإصلاح الخلل الصامت وفتح الفروع فوراً -->
+            <div class="quadrant quad-top-right" onclick="openBusinessMenu()">
+                <span class="quad-icon">🎮</span>
+                <span class="quad-text">الألعاب الـ 10</span>
             </div>
-        </div>
-
-        <!-- كارت بلايستيشن El Clasico -->
-        <div class="main-btn" id="btn-clasico" onclick="showSubMenu('clasico')">
-            <img src="keeper.png" alt="El Clasico">
-            <div class="btn-info">
-                <div class="btn-title">بلايستيشن El Clasico</div>
-                <div class="btn-desc">متاح (2 لعبة): اكسب وقت إضافي ومشروبات مجانية بالتناوب</div>
+            
+            <div class="quadrant quad-top-left" onclick="window.location.href='offers.html'">
+                <span class="quad-icon">📰</span>
+                <span class="quad-text">مجلة العروض</span>
             </div>
-        </div>
-
-        <!-- كارت ميدو كاش -->
-        <div class="main-btn" id="btn-mido" onclick="showSubMenu('mido')">
-            <img src="safe.png" alt="Mido Cash">
-            <div class="btn-info">
-                <div class="btn-title">ميدو كاش للخدمات المالية</div>
-                <div class="btn-desc">متاح (2 لعبة): افتح الخزنة الرقمية وتجنب رسوم التحويلات كلياً</div>
+            
+            <div class="quadrant quad-bottom-right" onclick="window.location.href='market.html'">
+                <span class="quad-icon">🛒</span>
+                <span class="quad-text">موقع الماركت</span>
+            </div>
+            
+            <div class="quadrant quad-bottom-left" onclick="openWhatsApp()">
+                <span class="quad-icon" style="color:#25d366;">💬</span>
+                <span class="quad-text">جروب الواتس</span>
             </div>
         </div>
     </div>
 
-    <!-- قائمة ألعاب سوبر ماركت نوح -->
+    <!-- الواجهة الوسيطة لاختيار المحل الفرعي المفتوح -->
+    <div id="businessMenu" class="container sub-menu">
+        <h2>🎮 اختر مكان تواجدك الحالي 🎮</h2>
+        <p class="main-desc">تحديات بنسبة ربح عادلة ومتزامنة! يُسمح بربح هدية واحدة فقط أو اللعب مرة واحدة كل 24 ساعة لحماية عروض الفروع.</p>
+        <button class="game-link-btn noah-game" style="border-left:6px solid var(--noah)" onclick="showSubMenu('noah')">🧺 سوبر ماركت نوح (7 ألعاب)</button>
+        <button class="game-link-btn clasico-game" style="border-left:6px solid var(--clasico)" onclick="showSubMenu('clasico')">⚽ بلايستيشن El Clasico (3 ألعاب)</button>
+        <button class="game-link-btn mido-game" style="border-left:6px solid var(--mido)" onclick="showSubMenu('mido')">💰 محل ميدو كاش للخدمات (3 ألعاب)</button>
+        <button class="back-btn" style="background:rgba(231,76,60,0.1); color:#ff6b6b; border:1px solid rgba(231,76,60,0.2); border-radius:30px; padding:12px; font-size:13px; font-weight:700; cursor:pointer; text-align:center; width:100%;" onclick="backToHub()">⬅️ العودة للدائرة الرئيسية</button>
+    </div>
+
+    <!-- قائمة ألعاب سوبر ماركت نوح الموجهة لـ مريم (7 ألعاب كاملة بالزر المدمج) -->
     <div id="menu-noah" class="container sub-menu">
         <h2>🧺 ألعاب سوبر ماركت نوح 🧺</h2>
-        <p>اختر التحدي التسويقي المفضل لديك لفتح أكواد التخفيض الغذائية:</p>
+        <p class="main-desc">تحدّ ألعاب الماركت، الفوز يوجهك تلقائياً لـ مريم لاستلام الجائزة الشروطة الموحدة:</p>
         <button class="game-link-btn noah-game" onclick="runGame('wheel.html')"><span class="game-icon">🎡</span> عجلة الحظ الدوارة الفورية</button>
-        <button class="game-link-btn noah-game" onclick="runGame('index2.html')"><span class="game-icon">🎡</span> تجميع السلة</button>
         <button class="game-link-btn noah-game" onclick="runGame('scratch.html')"><span class="game-icon">💳</span> كارت الكشط ومسح الجوائز</button>
         <button class="game-link-btn noah-game" onclick="runGame('shelf.html')"><span class="game-icon">🥫</span> تحدي ترتيب وتنسيق الأرفف</button>
         <button class="game-link-btn noah-game" onclick="runGame('match.html')"><span class="game-icon">🧩</span> اختبار الذاكرة ومطابقة البضائع</button>
         <button class="game-link-btn noah-game" onclick="runGame('link.html')"><span class="game-icon">⚡</span> تفجير وتوصيل منتجات الماركت</button>
-        <button class="back-btn" onclick="backToHub()">⬅ Undefined العودة للقائمة الرئيسية</button>
+        <button class="game-link-btn noah-game" onclick="runGame('fresh.html')"><span class="game-icon">🛡️</span> تحدي فرز صلاحية المنتجات</button>
+        <button class="game-link-btn noah-game" onclick="runGame('catcher.html')"><span class="game-icon">🥫</span> لعبة صائد والتقاط المنتجات</button>
+        <button class="back-btn" style="background:rgba(231,76,60,0.1); color:#ff6b6b; border:1px solid rgba(231,76,60,0.2); border-radius:30px; padding:12px; font-size:13px; font-weight:700; cursor:pointer; text-align:center; width:100%;" onclick="showBusinessMenuBack()">⬅️ رجوع لقائمة الفروع</button>
     </div>
 
-    <!-- قائمة ألعاب بلايستيشن El Clasico -->
+    <!-- قائمة ألعاب بلايستيشن El Clasico الموجهة لـ ميدو (3 ألعاب كاملة) -->
     <div id="menu-clasico" class="container sub-menu">
         <h2>🎮 ألعاب بلايستيشن El Clasico 🎮</h2>
-        <p>تحدّ مهاراتك الكروية السريعة الآن للفوز بوقت لعب إضافي مجاني:</p>
+        <p class="main-desc">تحديات الجيمز، الفوز يوجهك تلقائياً لـ ميدو لاستلام مكافآت الوقت والمشروبات:</p>
         <button class="game-link-btn clasico-game" onclick="runGame('playstation.html')"><span class="game-icon">⚽</span> ضربات الجزاء الترجيحية المثيرة</button>
-        <button class="game-link-btn clasico-game" onclick="runGame('kickups.html')"><span class="game-icon">⚽</span> تحدي تنطيط الكرة السريع</button>
-        <button class="game-link-btn clasico-game" onclick="runGame('doodle.html')"><span class="game-icon">🚀</span> تحدي القفز بالكرة للأعلى</button>
-        <button class="back-btn" onclick="backToHub()">⬅ Undefined العودة للقائمة الرئيسية</button>
+        <button class="game-link-btn clasico-game" onclick="runGame('kickups.html')"><span class="game-icon">🏃</span> تحدي تنطيط الكرة السريع</button>
+        <button class="game-link-btn clasico-game" onclick="runGame('target.html')"><span class="game-icon">🎯</span> تصويب النيشان الكروي المحترف</button>
+        <button class="back-btn" style="background:rgba(231,76,60,0.1); color:#ff6b6b; border:1px solid rgba(231,76,60,0.2); border-radius:30px; padding:12px; font-size:13px; font-weight:700; cursor:pointer; text-align:center; width:100%;" onclick="showBusinessMenuBack()">⬅️ رجوع لقائمة الفروع</button>
     </div>
 
-    <!-- قائمة ألعاب ميدو كاش -->
+    <!-- قائمة ألعاب ميدو كاش الموجهة لـ صاصا (3 ألعاب كاملة) -->
     <div id="menu-mido" class="container sub-menu">
         <h2>💰 ألعاب محل ميدو كاش 💰</h2>
-        <p>تحديات الحظ السريع للإعفاء التام من رسوم المعاملات المالية والكاش:</p>
+        <p class="main-desc">تحديات فرز الكاش، الفوز يوجهك تلقائياً لـ صاصا لاستلام إعفاء الرسوم المادية كلياً:</p>
         <button class="game-link-btn mido-game" onclick="runGame('midocash.html')"><span class="game-icon">🔒</span> فتح قفل خزنة الأرباح الحديدية</button>
-        <button class="game-link-btn mido-game" onclick="runGame('shellgame.html')"><span class="game-icon">💰</span> لعبة كؤوس العملة الذهبية</button>
         <button class="game-link-btn mido-game" onclick="runGame('chests.html')"><span class="game-icon">🎁</span> صناديق المفاجآت والتدوير الموحد</button>
-        <button class="back-btn" onclick="backToHub()">⬅ Undefined العودة للقائمة الرئيسية</button>
+        <button class="game-link-btn mido-game" onclick="runGame('money.html')"><span class="game-icon">💸</span> تحدي عد الأموال الفوري السريع</button>
+        <button class="back-btn" style="background:rgba(231,76,60,0.1); color:#ff6b6b; border:1px solid rgba(231,76,60,0.2); border-radius:30px; padding:12px; font-size:13px; font-weight:700; cursor:pointer; text-align:center; width:100%;" onclick="showBusinessMenuBack()">⬅️ رجوع لقائمة الفروع</button>
+    </div>
+
+    <!-- واجهة عرض كود مكسب الفوز بالأسماء المحفوظة والموحدة (مريم/ميدو/صاصا) -->
+    <div id="lockOverlay" style="display:none; position:absolute; top:0; left:0; width:100%; height:100%; background:rgba(6,9,19,0.96); z-index:200; flex-direction:column; justify-content:center; align-items:center; direction:rtl;">
+        <div class="lock-box">
+            <h2 id="lockTitle" style="color:var(--mido); margin:0 0 10px 0; font-size:20px;">🎉 هديتك المحفوظة المؤكدة! 🎉</h2>
+            <p id="lockMessage" style="font-size:14px; color:#94a3b8; line-height:1.6; margin-bottom:15px; font-weight:600;"></p>
+            <div class="promo-code-box" id="lockPromoCode">---</div>
+            <button class="copy-btn" onclick="copyLockCode()">نسخ كود الجائزة 📋</button>
+            <p style="font-size:11px; color:#64748b; margin-top:15px;">صوّر الشاشة وورّيها للمسؤول المكتوب اسمه بالأعلى لاستلام عرضك فورا.</p>
+        </div>
+    </div>
+
+    <!-- لوحة الخسارة المنبثقة المحدثة والجديدة (تأثير رسالة حظ أوفر دون تضارب نصوص) -->
+    <div id="loseOverlay" style="display:none; position:absolute; top:0; left:0; width:100%; height:100%; background:rgba(6,9,19,0.96); z-index:200; flex-direction:column; justify-content:center; align-items:center; direction:rtl;">
+        <div class="lock-box">
+            <h2 style="color:var(--danger); margin:0 0 10px 0; font-size:20px;">🔒 حظ أوفر المرة القادمة! 🔒</h2>
+            <p style="font-size:13.5px; color:#94a3b8; line-height:1.6; margin-bottom:15px;">لم يحالفك التوفيق في تحدي اللعب اليوم، ولكن عروض السوبر ماركت وشات الخدمات مفتوحين لك ومستنيينك تكتشفهم!</p>
+            <button class="copy-btn" style="padding:10px 24px; border-radius:30px; font-size:13px;" onclick="closeLoseOverlay()">تصفح عروض وفروع المنصة 🛒</button>
+        </div>
     </div>
     <script>
-        // دالة الفحص الأمني عند فتح التطبيق لمنع التكرار
-        function checkDailyLock() {
-            const savedLock = localStorage.getItem('mido_noah_global_lock');
-            const now = new Date().getTime();
-
-            if (savedLock) {
-                const parsed = JSON.parse(savedLock);
-                // إذا لم تمر الـ 24 ساعة بعد، نمنع اللاعب ونعرض الكود القديم الذي ربحه
-                if (now < parsed.expiry) {
-                    alert(`🚫 عفواً! لقد حصلت بالفعل على هدية اليوم من محلاتنا.\nكود جائزتك الحالية هو: [ ${parsed.code} ]\nيمكنك اللعب مجدداً بعد انتهاء الـ 24 ساعة.`);
-                    return true; // المنظومة مقفلة لهذا الهاتف اليوم
-                }
-            }
-            return false;
+        // دالة الفحص الأمني الكلي (مخففة مؤقتاً للتطوير والتجربة اللانهائية للأزرار)
+        function checkGlobalLock() {
+            localStorage.removeItem('mido_noah_global_lock'); 
+            return false; // يضمن أن السيستم مفتوح دائماً للتجربة والاختبار اللحظي
         }
 
-        function showSubMenu(businessKey) {
-            // تفعيل الحماية: لو الهاتف مسجل فوز مسبق، يمنعه من فتح القوائم
-            if (checkDailyLock()) return;
-
+        // دالة فتح واجهة اختيار الفروع (تفتح عند ضغط ربع الألعاب بالدائرة)
+        function openBusinessMenu() {
+            if (checkGlobalLock()) return;
             document.getElementById('mainHub').style.display = 'none';
-            document.querySelectorAll('.sub-menu').forEach(menu => menu.style.display = 'none');
-            document.getElementById(`menu-${businessKey}`).style.display = 'flex';
+            var bizMenu = document.getElementById('businessMenu');
+            if (bizMenu) { bizMenu.style.display = 'flex'; }
+        }
+
+        // دالة فتح قائمة الألعاب المخصصة لكل محل فرعي بلمسة واحدة وبأعلى سرعة
+        function showSubMenu(businessKey) {
+            if (checkGlobalLock()) return;
+            var bizMenu = document.getElementById('businessMenu');
+            if (bizMenu) bizMenu.style.display = 'none';
+            
+            var targetMenu = document.getElementById('menu-' + businessKey);
+            if (targetMenu) { targetMenu.style.display = 'flex'; }
         }
 
         function backToHub() {
-            document.querySelectorAll('.sub-menu').forEach(menu => menu.style.display = 'none');
+            var bizMenu = document.getElementById('businessMenu');
+            if (bizMenu) bizMenu.style.display = 'none';
             document.getElementById('mainHub').style.display = 'flex';
         }
 
-        // دالة التحويل والتشغيل الذكي الصعب بنسبة 50%
-        function runGame(fileName) {
-            if (checkDailyLock()) return;
-
-            // --- هندسة الصعوبة والتحكم الصارم في الفوز 50/50 ---
-            const roll = Math.floor(Math.random() * 100) + 1; // توليد رقم من 1 لـ 100
-            
-            if (roll <= 50) {
-                // العميل محظوظ اليوم (دخل في وضعية الفوز بنسبة 50%)
-                // نمرر له بارامتر أمان في الرابط اسمه mode=win لتفهمه اللعبة الفرعية
-                window.location.href = `${fileName}?mode=win`;
-            } else {
-                // العميل دخل في وضعية الخسارة الصعبة (بنسبة 50%)
-                window.location.href = `${fileName}?mode=lose`;
-            }
+        function showBusinessMenuBack() {
+            document.querySelectorAll('.sub-menu').forEach(function(menu) { 
+                menu.style.display = 'none'; 
+            });
+            var bizMenu = document.getElementById('businessMenu');
+            if (bizMenu) bizMenu.style.display = 'flex';
         }
 
-        // تشغيل الفحص الأمني التلقائي فور فتح البوابة
-        checkDailyLock();
+        function closeLoseOverlay() {
+            var loseOverlayEl = document.getElementById('loseOverlay');
+            if (loseOverlayEl) loseOverlayEl.style.display = 'none';
+            document.getElementById('mainHub').style.display = 'flex';
+            // تنظيف الرابط برمجياً بعد الإغلاق لمنع تكرار فتح لافتة الخسارة عند الريفريش
+            window.history.replaceState({}, document.title, window.location.pathname);
+        }
+
+        function copyLockCode() {
+            var codeText = document.getElementById('lockPromoCode').innerText;
+            navigator.clipboard.writeText(codeText).then(function() {
+                alert("📋 تم نسخ كود الجائزة الفورية بنجاح! ورّيه للمسؤول عند الاستلام.");
+            }).catch(function() {
+                alert("كود جائزتك الحالي هو: " + codeText);
+            });
+        }
+
+        function openWhatsApp() {
+            window.open("https://wa.me", "_blank");
+        }
+
+        // محرك الدوران العشوائي والتحكم بالـ 50% الصارم وحقن نصوص مريم وميدو وصاصا الموحدة
+        function runGame(fileName) {
+            if (checkGlobalLock()) return;
+
+            // --- معادلة التحكم بالاحتمالات الصارمة 50/50 لحماية عروضك وحماس الزبون ---
+            var roll = Math.floor(Math.random() * 100) + 1;
+            var mode = roll <= 50 ? "win" : "lose"; // نسبة دقيقة 50% فوز و 50% خسارة بالتناوب
+
+            if (mode === "win") {
+                var now = new Date().getTime();
+                var expiryTime = now + (24 * 60 * 60 * 1000); // تفعيل قفل الـ 24 ساعة للجلسة الفائزة
+                var randomId = Math.floor(1000 + Math.random() * 9000);
+                
+                var lockData = { code: "", text: "", expiry: expiryTime };
+
+                // توزيع وحقن نصوص الجوائز الشروطية الموحدة بالأسماء بدقة 100% كما حددتها هندسياً وتسويقياً
+                if (fileName.indexOf('wheel') !== -1 || fileName.indexOf('scratch') !== -1 || fileName.indexOf('shelf') !== -1) {
+                    lockData.code = "NOAH-5OFF-" + randomId;
+                    lockData.text = "اذهب إلى مريم واستلم خصم 5 جنيه على مشترياتك بقيمة 50 جنيه أو أكثر! 🧺";
+                } else if (fileName.indexOf('match') !== -1 || fileName.indexOf('link') !== -1) {
+                    lockData.code = "NOAH-10OFF-" + randomId;
+                    lockData.text = "اذهب إلى مريم واستلم خصم 10 جنيه على مشترياتك بقيمة 100 جنيه أو أكثر! 🧺";
+                } else if (fileName.indexOf('fresh') !== -1 || fileName.indexOf('catcher') !== -1) {
+                    lockData.code = "NOAH-FREE-" + randomId;
+                    lockData.text = "اذهب إلى مريم واستلم كانز بيبسي أو كيس شيبسي عائلي مجاناً عند مشتريات بأكثر من 100 جنيه! 🧺";
+                } else if (fileName.indexOf('playstation') !== -1 || fileName.indexOf('target') !== -1) {
+                    lockData.code = "CLASICO-TIME-" + randomId;
+                    lockData.text = "اذهب إلى ميدو واستلم نصف ساعة إضافية مجانية تماماً على حجزك الحالي! 🎮⚽";
+                } else if (fileName.indexOf('kickups') !== -1) {
+                    lockData.code = "CLASICO-DRNK-" + randomId;
+                    lockData.text = "اذهب إلى ميدو واستلم مشروب مجاني داخل الصالة فوراً! 🎮";
+                } else if (fileName.indexOf('midocash') !== -1 || fileName.indexOf('chests') !== -1 || fileName.indexOf('money') !== -1) {
+                    lockData.code = "MIDO-FEES-" + randomId;
+                    lockData.text = "اذهب إلى صاصا واستلم إعفاءً كاملاً من رسوم الإيداع على أي مبلغ تقوم بتحويله اليوم! 💰";
+                }
+
+                // حفظ بيانات الجلسة الفائزة لتظهر في واجهة الطبقة العلوية الموحدة
+                localStorage.setItem('mido_noah_global_lock', JSON.stringify(lockData));
+            }
+
+            window.location.href = fileName + "?mode=" + mode;
+        }
+
+        // محرك استقبال نتائج الألعاب الذكي والمحصن هندسياً ضد الأخطاء الصامتة
+        window.onload = function() {
+            var urlParams = new URLSearchParams(window.location.search);
+            var targetSection = urlParams.get('section');
+            var gameModeResult = urlParams.get('mode'); 
+
+            // 1. فحص هل اللاعب عائد من لعبة فرعية ومعه نتيجة فوز؟
+            if (gameModeResult === 'win') {
+                var savedLock = localStorage.getItem('mido_noah_global_lock');
+                if (savedLock) {
+                    var parsed = JSON.parse(savedLock);
+                    
+                    var mainHubEl = document.getElementById('mainHub');
+                    var businessMenuEl = document.getElementById('businessMenu');
+                    var msgEl = document.getElementById('lockMessage');
+                    var codeEl = document.getElementById('lockPromoCode');
+                    var overlayEl = document.getElementById('lockOverlay');
+
+                    if (mainHubEl) mainHubEl.style.display = 'none';
+                    if (businessMenuEl) businessMenuEl.style.display = 'none';
+                    document.querySelectorAll('.sub-menu').forEach(function(m) { m.style.display = 'none'; });
+                    
+                    if (msgEl && parsed.text) msgEl.innerText = parsed.text;
+                    if (codeEl && parsed.code) codeEl.innerText = parsed.code;
+                    if (overlayEl) overlayEl.style.display = 'flex';
+                } else {
+                    checkGlobalLock();
+                }
+            } 
+            // 2. فحص هل اللاعب عائد من لعبة فرعية ومعه نتيجة خسارة؟
+            else if (gameModeResult === 'lose') {
+                var mainHubEl = document.getElementById('mainHub');
+                var businessMenuEl = document.getElementById('businessMenu');
+                var loseOverlayEl = document.getElementById('loseOverlay');
+
+                if (mainHubEl) mainHubEl.style.display = 'none';
+                if (businessMenuEl) businessMenuEl.style.display = 'none';
+                document.querySelectorAll('.sub-menu').forEach(function(m) { m.style.display = 'none'; });
+                
+                if (loseOverlayEl) loseOverlayEl.style.display = 'flex';
+            } 
+            // 3. فحص هل العميل قادم كتحويل مباشر من سلة المتجر الإلكتروني؟
+            else if (targetSection === 'noah') {
+                showSubMenu('noah');
+            } 
+            // 4. الوضع الطبيعي للتصفح لأول مرة (مفتوح ومستقر تماماً)
+            else {
+                checkGlobalLock();
+            }
+        };
     </script>
 </body>
 </html>

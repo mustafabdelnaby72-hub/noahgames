@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>موقع نوح ماركت الإلكتروني المتطور</title>
+    <style>
+        :root {
+            --noah-color: #ffcc00;
+            --mido-color: #00ffcc;
+            --bg-color: #0a0d14;
+            --card-bg: rgba(20, 25, 35, 0.7);
+            --border-color: #222d3f;
+            --wa-color: #25d366;
+            --blue-neon: #00bcff;
+        }
+        
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        
+        body {
+            margin: 0; padding: 0;
+            background: radial-gradient(circle at center, #0f172a 0%, var(--bg-color) 100%);
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            display: flex; flex-direction: column; align-items: center;
+            min-height: 100vh; user-select: none; overflow-x: hidden;
+            direction: rtl; color: #fff; padding-bottom: 95px;
+        }
+
+        .container {
+            display: flex; flex-direction: column; gap: 12px;
+            width: 92%; max-width: 360px; animation: fadeIn 0.4s ease-out;
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+
+        .header { display: flex; justify-content: space-between; align-items: center; width: 100%; padding: 12px 5px 2px 5px; }
+        .header-title { font-size: 17px; font-weight: 800; }
+        .back-btn {
+            background: rgba(255,255,255,0.04); color: #cbd5e1; border: 1px solid var(--border-color);
+            padding: 6px 14px; border-radius: 20px; font-size: 11px; font-weight: bold; cursor: pointer;
+        }
+
+        /* 1️⃣ شريط قياس ومؤشر جوائز مريم النيون التفاعلي مع تأثير الوميض */
+        .progress-box { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 12px; padding: 10px 12px; width: 100%; }
+        .progress-label { font-size: 10.5px; color: #94a3b8; font-weight: bold; margin-bottom: 6px; display: flex; justify-content: space-between; }
+        .progress-bar-bg { width: 100%; height: 8px; background: #020617; border-radius: 10px; overflow: hidden; }
+        .progress-bar-fill { width: 0%; height: 100%; background: linear-gradient(90deg, var(--mido-color), var(--noah-color)); transition: width 0.3s ease; }
+
+        .categories { display: flex; gap: 6px; overflow-x: auto; width: 100%; padding: 2px 0; scrollbar-width: none; }
+        .categories::-webkit-scrollbar { display: none; }
+        .cat-tab {
+            background: var(--card-bg); border: 1px solid var(--border-color);
+            padding: 7px 14px; border-radius: 25px; font-size: 11.5px; font-weight: bold;
+            color: #64748b; white-space: nowrap; cursor: pointer; transition: 0.2s;
+        }
+        .cat-tab.active { background: var(--noah-color); color: #111; border-color: var(--noah-color); }
+
+        .products-grid { display: grid; grid-template-columns: repeat(2, 1fr); grid-gap: 10px; width: 100%; }
+        .product-card {
+            background: var(--card-bg); backdrop-filter: blur(10px); border: 1px solid var(--border-color);
+            border-radius: 14px; padding: 10px; display: flex; flex-direction: column; align-items: center; text-align: center;
+        }
+        .product-card img { width: 65px; height: 65px; object-fit: contain; margin-bottom: 6px; }
+        .p-title { font-size: 13px; font-weight: bold; color: #fff; margin: 2px 0; }
+        .p-price { font-size: 13.5px; font-weight: 800; color: var(--noah-color); margin-bottom: 8px; }
+        .add-btn { width: 100%; background: #171f2e; color: #fff; border: 1px solid #25334a; padding: 7px; border-radius: 8px; font-size: 11.5px; font-weight: bold; cursor: pointer; }
+
+        /* شريط الحساب السفلي الاحترافي الجديد */
+        .cart-bar {
+            position: fixed; bottom: 0; left: 0; width: 100%; height: 80px;
+            background: rgba(15, 23, 42, 0.95); backdrop-filter: blur(12px); border-top: 1px solid var(--border-color);
+            display: flex; justify-content: space-between; align-items: center; padding: 0 15px; z-index: 100;
+        }
+        .cart-bar-info { display: flex; flex-direction: column; cursor: pointer; }
+        .cart-total-price { font-size: 18px; font-weight: 800; color: var(--mido-color); display: flex; align-items: center; gap: 4px; }
+        .nav-actions { display: flex; gap: 6px; }
+        .action-btn { border: none; padding: 10px 14px; border-radius: 20px; font-size: 12px; font-weight: bold; cursor: pointer; display: flex; align-items: center; gap: 4px; }
+        .btn-play { background: var(--blue-neon); color: #fff; }
+        .btn-pay { background: var(--noah-color); color: #111; }
+
+        /* 2️⃣ لوحة وعربة عرض محتويات السلة المنبثقة (Slide-up Cart Panel) */
+        #cartPanelOverlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.7); z-index: 120;
+        }
+        .cart-panel {
+            position: fixed; bottom: -100%; left: 50%; transform: translateX(-50%);
+            width: 100%; max-width: 360px; background: #0f172a; border-radius: 24px 24px 0 0;
+            border-top: 2px solid var(--border-color); padding: 20px 15px; z-index: 130;
+            transition: bottom 0.3s ease-out; max-height: 75vh; overflow-y: auto;
+        }
+        .cart-panel.open { bottom: 0; }
+        .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; border-bottom: 1px solid #1e293b; padding-bottom: 10px; }
+        .panel-title { font-size: 16px; font-weight: bold; }
+        .clear-cart-btn { background: none; border: none; color: var(--danger-color); font-weight: bold; font-size: 12px; cursor: pointer; }
+        
+        .cart-items-list { display: flex; flex-direction: column; gap: 10px; }
+        .cart-item-row { display: flex; justify-content: space-between; align-items: center; background: rgba(30, 41, 59, 0.4); padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.03); }
+        .item-row-name { font-size: 13px; font-weight: 600; }
+        .item-row-controls { display: flex; align-items: center; gap: 10px; }
+        .qty-btn { width: 26px; height: 26px; background: #1e293b; border: 1px solid #334155; color: #fff; border-radius: 6px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+        .qty-text { font-size: 14px; font-weight: bold; color: var(--noah-color); min-width: 15px; text-align: center; }
+        .remove-item-btn { background: none; border: none; color: #ff6b6b; font-size: 16px; cursor: pointer; padding: 0 5px; }
+
+        /* شاشة الدفع الأكورديون المنسدلة */
+        #checkoutScreen { display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(6, 9, 19, 0.96); z-index: 150; flex-direction: column; align-items: center; padding-top: 25px; }
+        .checkout-box { width: 92%; max-width: 350px; background: #141923; border-radius: 20px; border: 1px solid var(--border-color); padding: 15px; display: flex; flex-direction: column; gap: 10px; }
+        .accordion-item { border: 1px solid #1e293b; border-radius: 10px; overflow: hidden; background: rgba(30, 41, 59, 0.3); }
+        .accordion-header { background: rgba(30, 41, 59, 0.6); padding: 12px; font-size: 13px; font-weight: bold; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+        .accordion-content { display: none; padding: 12px; font-size: 12px; line-height: 1.6; color: #94a3b8; border-top: 1px solid #1e293b; background: #0f172a; }
+        .copy-inline-btn { background: rgba(255,255,255,0.06); color: var(--mido-color); border: 1px solid #334155; padding: 3px 10px; border-radius: 12px; font-size: 11px; cursor: pointer; margin-right: 6px; float: left; }
+        .wa-order-btn { display: block; width: 100%; background: var(--wa-color); color: #fff; border: none; padding: 10px; border-radius: 8px; font-size: 12px; font-weight: bold; cursor: pointer; text-align: center; text-decoration: none; margin-top: 5px; }
+        .call-now-btn { display: block; width: 100%; background: var(--blue-neon); color: #fff; border: none; padding: 10px; border-radius: 8px; font-size: 12px; font-weight: bold; cursor: pointer; text-align: center; text-decoration: none; margin-top: 5px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- ترويسة الموقع مع زر للعودة للـ index -->
+        <div class="header">
+            <div class="header-title">🛒 نوح ماركت أونلاين</div>
+            <button class="back-btn" onclick="window.location.href='index.html'">➡️ البوابة الرئيسية</button>
+        </div>
+
+        <!-- شريط قياس ومؤشر جوائز مريم النيون التفاعلي (Progress Bar) -->
+        <div class="progress-box">
+            <div class="progress-label">
+                <span>مقياس هدايا مريم التفاعلي 🎁</span>
+                <span id="progressText">هدية التخفيض: 0 / 100 ج</span>
+            </div>
+            <div class="progress-bar-bg">
+                <div class="progress-bar-fill" id="progressBarFill"></div>
+            </div>
+        </div>
+
+        <!-- شريط الأقسام السريعة -->
+        <div class="categories">
+            <div class="cat-tab active" id="tab-all" onclick="filterCategory('all')">كل المنتجات</div>
+            <div class="cat-tab" id="tab-drinks" onclick="filterCategory('drinks')">مشروبات وعصائر</div>
+            <div class="cat-tab" id="tab-snacks" onclick="filterCategory('snacks')">مقرمشات وشيبسي</div>
+            <div class="cat-tab" id="tab-grocery" onclick="filterCategory('grocery')">أساسيات المنزل</div>
+        </div>
+
+        <!-- شبكة المنتجات -->
+        <div class="products-grid" id="productsGrid"></div>
+    </div>
+
+    <!-- شريط السلة الفوري السفلي التفاعلي المطور -->
+    <div class="cart-bar">
+        <!-- النقر هنا يفتح لوحة السلة المنبثقة لمراجعة المنتجات -->
+        <div class="cart-bar-info" onclick="openCartPanel()">
+            <span style="font-size:11px; color:#64748b; font-weight:bold;">الحساب التقديري (عرض السلة 🔍)</span>
+            <span class="cart-total-price"><span id="cartTotalPrice">0</span> جنيه</span>
+        </div>
+        <div class="nav-actions">
+            <button class="action-btn btn-play" onclick="goToPlayAndWin()">العب واكسب 🎮</button>
+            <button class="action-btn btn-pay" onclick="openCheckoutScreen()">ادفع واستلم 💳</button>
+        </div>
+    </div>
+
+    <!-- الغطاء الخلفي الشفاف للوحة السلة -->
+    <div id="cartPanelOverlay" onclick="closeCartPanel()"></div>
+
+    <!-- لوحة السلة المنبثقة لإدارة المنتجات (تعديل الكمية وحذف السلع) -->
+    <div class="cart-panel" id="cartPanel">
+        <div class="panel-header">
+            <span class="panel-title">🛒 منتجاتك المضافة حالياً</span>
+            <button class="clear-cart-btn" onclick="clearWholeCart()">تفريغ السلة 🗑️</button>
+        </div>
+        <!-- سيتم توليد أسطر المنتجات بداخل هذا العنصر تلقائياً برمجياً -->
+        <div class="cart-items-list" id="cartItemsContainer"></div>
+        <button class="back-btn" style="width:100%; padding:12px; margin-top:20px; background:var(--border-color); color:#fff;" onclick="closeCartPanel()">إغلاق اللوحة واستمرار التسوق 🛒</button>
+    </div>
+
+    <!-- واجهة منبثقة لبوابة خيارات الدفع الأربعة المنسدلة (Accordion UI) -->
+    <div id="checkoutScreen">
+        <div class="checkout-box">
+            <h3 style="color:var(--noah-color); margin:0; font-size:18px; text-align:center;">🔒 اختر طريقة الدفع والطلب</h3>
+            <p style="font-size:12px; color:#64748b; text-align:center; margin:0 0 10px 0;">إجمالي الحساب المطلق: <span id="popupBill">0</span> جنيه</p>
+            
+            <!-- الخيار الأول: المحافظ الإلكترونية -->
+            <div class="accordion-item">
+                <div class="accordion-header" onclick="toggleAccordion(0)">📱 محفظة فودافون كاش أو إنستا باي <span>▼</span></div>
+                <div class="accordion-content" id="acc-0">
+                    رقم فودافون كاش: <b style="color:#fff;">01000000000</b>
+                    <button class="copy-inline-btn" onclick="copyText('01000000000')">نسخ 📋</button>
+                    <br>
+                    عنوان إنستا باي: <b style="color:#fff;">noah@instapay</b>
+                    <button class="copy-inline-btn" onclick="copyText('noah@instapay')">نسخ 📋</button>
+                    <p style="font-size:11px; margin-top:10px; color:#8a99ad;">⚠️ قم بتحويل المبلغ، وصوّر الشاشة (اسكرين شوت) للتحويل لتقديمها عند الاستلام لمريم أو صاصا.</p>
+                </div>
+            </div>
+
+            <!-- الخيار الثاني: الطلب الهاتفي وحاسبة التوصيل -->
+            <div class="accordion-item">
+                <div class="accordion-header" onclick="toggleAccordion(1)">📞 طلب ديليفري هاتفياً <span>▼</span></div>
+                <div class="accordion-content" id="acc-1">
+                    <label style="display:flex; align-items:center; gap:8px; cursor:pointer; color:#fff; font-weight:bold; margin-bottom:10px;">
+                        <input type="checkbox" id="deliveryCheck" onchange="calculateDeliveryPrice()" style="width:16px; height:16px;">
+                        طلب توصيل للمنزل (+15 جنيه ديليفري)
+                    </label>
+                    يمكنك تأكيد الأوردر بالاتصال الفوري على الأرقام الرسمية للماركت:
+                    <a href="tel:01000000000" class="call-now-btn">اتصال فوري بالماركت 📞</a>
+                </div>
+            </div>
+
+            <!-- الخيار الثالث: إرسال أوردر مفصل للواتساب تلقائياً -->
+            <div class="accordion-item">
+                <div class="accordion-header" onclick="toggleAccordion(2)">💬 إرسال الأوردر المفصل للواتساب <span>▼</span></div>
+                <div class="accordion-content" id="acc-2">
+                    سيقوم النظام بتجميع وحقن كافة السلع التي اخترتها وإرسالها كرسالة منسقة وجاهزة لشات الماركت فوراً:
+                    <button class="wa-order-btn" onclick="sendOrderToWhatsApp()">إرسال الطلب للواتساب 💬</button>
+                </div>
+            </div>
+
+            <!-- الخيار الرابع: الدفع عند الاستلام -->
+            <div class="accordion-item">
+                <div class="accordion-header" onclick="toggleAccordion(3)">💳 الدفع بالفيزا / نقداً عند الاستلام <span>▼</span></div>
+                <div class="accordion-content" id="acc-3">
+                    يمكنك الدفع كاش أو طلب ماكينة الـ POS الفيزا المتحركة مع عامل الديلفري فور وصوله لباب منزلك.
+                    <p style="font-size:11px; margin-top:5px; color:#8a99ad;">المسؤول عن تسليم ومراجعة الطلبات والخصومات في الفرع هي: <b>مريم</b>.</p>
+                </div>
+            </div>
+
+            <button class="back-btn" style="width:100%; padding:12px; margin-top:10px;" onclick="closeCheckoutScreen()">تعديل المشتريات 🛒</button>
+        </div>
+    </div>
+    <script>
+        // قاعدة بيانات المنتجات الستة المتاحة عندك بالفولدر
+        var productsData = new Array(
+            { id: 1, title: "شيبسي عائلي جامبو", price: 15, cat: "snacks", img: "item1.png" },
+            { id: 2, title: "كانز بيبسي مثلج", price: 10, cat: "drinks", img: "item3.png" },
+            { id: 3, title: "علبة جبنة عبور لاند", price: 35, cat: "grocery", img: "item6.png" },
+            { id: 4, title: "كيس إندومي خضار", price: 8, cat: "grocery", img: "item2.png" },
+            { id: 5, title: "عصير جهينة بيور", price: 22, cat: "drinks", img: "item5.png" },
+            { id: 6, title: "لبن جهينة كامل الدسم", price: 42, cat: "grocery", img: "item4.png" }
+        );
+
+        // كائن السلة الموحد الذكي (Global Cart Object) لإدارة البيانات وحمايتها من الضياع
+        var globalCart = {};
+
+        // دالة قراءة وتثبيت السلة من الذاكرة المحلية فور فتح الصفحة لمنع تصفير السلة
+        function loadCartFromStorage() {
+            var savedCart = localStorage.getItem('noah_market_global_cart');
+            if (savedCart) {
+                globalCart = JSON.parse(savedCart);
+            } else {
+                globalCart = {};
+            }
+            updateCartTotalsAndUI();
+        }
+
+        // دالة حفظ السلة الحالية تلقائياً في ذاكرة المتصفح الثابتة للعميل
+        function saveCartToStorage() {
+            localStorage.setItem('noah_market_global_cart', JSON.stringify(globalCart));
+        }
+
+        function renderProducts(filterList) {
+            var grid = document.getElementById('productsGrid');
+            if(!grid) return;
+            grid.innerHTML = ''; 
+
+            filterList.forEach(function(item) {
+                var card = document.createElement('div');
+                card.classList.add('product-card');
+                
+                card.innerHTML = "" +
+                    "<img src='" + item.img + "' alt='" + item.title + "'>" +
+                    "<div class='p-title'>" + item.title + "</div>" +
+                    "<div class='p-price'>" + item.price + " ج</div>" +
+                    "<button class='add-btn' onclick='addProductToCart(" + item.id + ")'>+ إضافة للسلة</button>";
+                
+                grid.appendChild(card);
+            });
+        }
+
+        function filterCategory(categoryKey) {
+            document.querySelectorAll('.cat-tab').forEach(function(tab) { tab.classList.remove('active'); });
+            var targetTab = document.getElementById('tab-' + categoryKey);
+            if(targetTab) targetTab.classList.add('active');
+
+            if (categoryKey === 'all') {
+                renderProducts(productsData);
+            } else {
+                var filtered = productsData.filter(function(item) { return item.cat === categoryKey; });
+                renderProducts(filtered);
+            }
+        }
+
+        // دالة إضافة منتج أو زيادة كميته بالسلة بالتناوب والعدد
+        function addProductToCart(productId) {
+            var product = productsData.find(function(p) { return p.id === productId; });
+            if (!product) return;
+
+            if (globalCart[productId]) {
+                globalCart[productId].qty += 1;
+            } else {
+                globalCart[productId] = {
+                    title: product.title,
+                    price: product.price,
+                    qty: 1
+                };
+            }
+            saveCartToStorage();
+            updateCartTotalsAndUI();
+        }
+
+        // دالة تقليل كمية المنتج بالسلة أو حذفه لو وصلت لصفر
+        function decreaseProductQty(productId) {
+            if (globalCart[productId]) {
+                globalCart[productId].qty -= 1;
+                if (globalCart[productId].qty <= 0) {
+                    delete globalCart[productId];
+                }
+                saveCartToStorage();
+                updateCartTotalsAndUI();
+            }
+        }
+
+        // دالة الحذف الكلي والصارم لسلعة معينة بلمسة واحدة
+        function removeProductEntirely(productId) {
+            if (globalCart[productId]) {
+                delete globalCart[productId];
+                saveCartToStorage();
+                updateCartTotalsAndUI();
+            }
+        }
+
+        // زر تصفير وإفراغ السلة بالكامل بلمسة واحدة للبدء من جديد
+        function clearWholeCart() {
+            globalCart = {};
+            saveCartToStorage();
+            updateCartTotalsAndUI();
+            closeCartPanel();
+        }
+        // المحرك المركزي لإعادة احتساب الأسعار وبناء السطور ومقياس جوائز مريم وتحديث الـ UI اللحظي
+        function updateCartTotalsAndUI() {
+            var totalAmount = 0;
+            var container = document.getElementById('cartItemsContainer');
+            if (container) container.innerHTML = '';
+
+            // بناء أسطر السلع ديناميكياً داخل لوحة السلة الزجاجية
+            for (var id in globalCart) {
+                var item = globalCart[id];
+                var rowTotal = item.price * item.qty;
+                totalAmount += rowTotal;
+
+                if (container) {
+                    var row = document.createElement('div');
+                    row.classList.add('cart-item-row');
+                    row.innerHTML = "" +
+                        "<div class='item-row-name'>" + item.title + " <span style='color:#64748b; font-size:11px;'>(" + item.price + "ج)</span></div>" +
+                        "<div class='item-row-controls'>" +
+                            "<button class='qty-btn' onclick='decreaseProductQty(" + id + ")'>-</button>" +
+                            "<span class='qty-text'>" + item.qty + "</span>" +
+                            "<button class='qty-btn' onclick='addProductToCart(" + id + ")'>+</button>" +
+                            "<button class='remove-item-btn' onclick='removeProductEntirely(" + id + ")'>🗑️</button>" +
+                        "</div>";
+                    container.appendChild(row);
+                }
+            }
+
+            // إذا أصبحت السلة خالية تماماً نكتب نصاً تجميلياً بداخلها
+            if (container && Object.keys(globalCart).length === 0) {
+                container.innerHTML = "<p style='text-align:center; color:#64748b; font-size:13px; margin:20px 0;'>سلة المشتريات فارغة حالياً، أضف بضائعك لتبدأ الحساب التقديري! 🛒</p>";
+            }
+
+            // تحديث عدادات الإجمالي في شريط الحساب السفلي ونافذة الدفع
+            document.getElementById('cartTotalPrice').innerText = totalAmount;
+            document.getElementById('popupBill').innerText = totalAmount;
+            
+            // تحديث وحساب "مقياس هدايا مريم" التفاعلي (الحد الأقصى للمقياس هو 100 جنيه)
+            var percentage = Math.min((totalAmount / 100) * 100, 100);
+            document.getElementById('progressBarFill').style.width = percentage + '%';
+
+            var progressText = document.getElementById('progressText');
+            if (totalAmount < 50) {
+                progressText.innerText = "هدية التخفيض: اجمع 50ج لتفعيل كود الـ 5ج عند مريم! (" + totalAmount + " / 100 ج)";
+            } else if (totalAmount >= 50 && totalAmount < 100) {
+                progressText.innerText = "🎉 مبروك فعلت كود الـ 5ج! اجمع 100ج لتفعيل كود الـ 10ج عند مريم!";
+            } else {
+                progressText.innerText = "🏆 خارق! سلتك مؤهلة للفوز بـ (كانز أو شيبسي عائلي مجاناً) عند مريم!";
+            }
+        }
+
+        // أذونات فتح وإغلاق لوحة السلة المنبثقة بأنيميشن الـ Slide-up
+        function openCartPanel() {
+            document.getElementById('cartPanelOverlay').style.display = 'block';
+            document.getElementById('cartPanel').classList.add('open');
+        }
+        function closeCartPanel() {
+            document.getElementById('cartPanelOverlay').style.display = 'none';
+            document.getElementById('cartPanel').classList.remove('open');
+        }
+
+        function openCheckoutScreen() {
+            var totalAmount = parseFloat(document.getElementById('cartTotalPrice').innerText);
+            if (totalAmount <= 0) {
+                alert("🛒 سلتك فارغة حالياً! قم بإضافة بعض المنتجات أولاً لفتح واجهة خيارات الدفع والطلب.");
+                return;
+            }
+            document.getElementById('deliveryCheck').checked = false;
+            document.getElementById('popupBill').innerText = totalAmount;
+            document.getElementById('checkoutScreen').style.display = 'flex';
+        }
+
+        function closeCheckoutScreen() {
+            document.getElementById('checkoutScreen').style.display = 'none';
+        }
+
+        function goToPlayAndWin() {
+            window.location.href = 'index.html?section=noah';
+        }
+
+        function toggleAccordion(index) {
+            var content = document.getElementById('acc-' + index);
+            var isVisible = content.style.display === 'block';
+            for (var i = 0; i < 4; i++) { document.getElementById('acc-' + i).style.display = 'none'; }
+            content.style.display = isVisible ? 'none' : 'block';
+        }
+
+        function copyText(textValue) {
+            navigator.clipboard.writeText(textValue).then(function() {
+                alert("📋 تم نسخ المعرف بنجاح: " + textValue);
+            });
+        }
+
+        function calculateDeliveryPrice() {
+            var check = document.getElementById('deliveryCheck');
+            var baseAmount = 0;
+            for (var id in globalCart) { baseAmount += globalCart[id].price * globalCart[id].qty; }
+            var finalBill = check.checked ? (baseAmount + 15) : baseAmount;
+            document.getElementById('popupBill').innerText = finalBill;
+        }
+
+        // محرك تجميع وحقن قائمة السلع والكميات برمجياً بالأسماء داخل شات مريم للواتساب تلقائياً
+        function sendOrderToWhatsApp() {
+            var check = document.getElementById('deliveryCheck');
+            var baseAmount = 0;
+            for (var id in globalCart) { baseAmount += globalCart[id].price * globalCart[id].qty; }
+            var finalBill = check.checked ? (baseAmount + 15) : baseAmount;
+            var deliveryStatus = check.checked ? "نعم (+15ج رسوم توصيل للمنزل)" : "لا، استلام يدوي من الفرع";
+
+            var itemsText = "";
+            for (var id in globalCart) {
+                var item = globalCart[id];
+                itemsText += "- " + item.title + " (العدد: " + item.qty + ")\\n";
+            }
+
+            var waMessage = "مرحباً نوح ماركت، أريد طلب الأوردر التالي عبر المنصة الرقمية الذكية:\\n\\n" +
+                            "📋 السلع والكميات المطلوبة:\\n" + itemsText + "\\n" +
+                            "🛵 طلب ديليفري للمنزل؟ " + deliveryStatus + "\\n" +
+                            "💵 إجمالي الحساب التقديري الشامل: " + finalBill + " جنيه\\n\\n" +
+                            "يرجى مراجعة وتأكيد الطلب لتجهيزه، شكراً لكم!";
+
+            // يمكنك هنا استبدال الرقم بالرقم الفعلي لـ نوح ماركت
+            var waUrl = "https://whatsapp.com" + encodeURIComponent(waMessage);
+            window.open(waUrl, "_blank");
+        }
+
+        // تشغيل التحميل التمهيدي واستدعاء الذاكرة الفورية
+        window.onload = function() {
+            renderProducts(productsData);
+            loadCartFromStorage();
+        };
+    </script>
+</body>
+</html>

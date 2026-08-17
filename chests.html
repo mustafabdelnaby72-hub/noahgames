@@ -7,15 +7,15 @@
     <style>
         body {
             margin: 0; padding: 0;
-            background: #11141a;
+            background: #0a0d14;
             font-family: 'Segoe UI', Arial, sans-serif;
             display: flex; flex-direction: column;
             align-items: center; justify-content: center;
             min-height: 100vh; user-select: none;
-            overflow: hidden; direction: rtl;
+            overflow: hidden; direction: rtl; color: #fff;
         }
         h2 { color: #fff; margin: 15px 0 5px 0; text-align: center; font-size: 20px; padding: 0 10px; }
-        p { color: #aaa; margin: 0 0 35px 0; font-size: 14px; text-align: center; padding: 0 15px; }
+        p { color: #8a99ad; margin: 0 0 35px 0; font-size: 13px; text-align: center; padding: 0 15px; }
 
         /* شبكة عرض الصناديق الثلاثية بشكل متناسق للموبايل */
         .chests-grid {
@@ -25,7 +25,7 @@
             gap: 15px;
             width: 95%;
             max-width: 380px;
-            margin-bottom: 20px;
+            margin-bottom: 30px;
         }
 
         /* تصميم كرت الصندوق الفردي */
@@ -44,7 +44,6 @@
         }
         .chest-card:active { transform: scale(0.95); }
         
-        /* تأثير فلاش لوني خفيف لكل براند عندك عند التمرير أو الضغط */
         #chest-noah { border-bottom: 5px solid #ffcc00; }
         #chest-clasico { border-bottom: 5px solid #00bcff; }
         #chest-mido { border-bottom: 5px solid #00ffcc; }
@@ -58,36 +57,18 @@
             color: #fff; font-size: 13px; font-weight: bold; text-align: center;
         }
 
-        /* شاشة عرض النتيجة المنبثقة التلقائية */
-        #resultOverlay {
-            display: none; position: absolute;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0, 0, 0, 0.92); text-align: center;
-            flex-direction: column; justify-content: center; align-items: center;
-            z-index: 20;
+        .back-hub-btn {
+            background: rgba(255,255,255,0.05); color: #ff6b6b; border: 1px solid #3d2328;
+            padding: 12px 45px; font-size: 15px; font-weight: bold; border-radius: 50px;
+            cursor: pointer; text-align: center; transition: 0.2s; width: 90%; max-width: 250px;
         }
-        .result-box {
-            background: #1c202b; padding: 35px 20px; border-radius: 20px;
-            max-width: 85%; width: 290px; box-shadow: 0 10px 30px rgba(0,0,0,0.6);
-            border: 1px solid #333;
-        }
-        .promo-code {
-            font-size: 26px; font-weight: bold; color: #ffcc00; background: #111;
-            padding: 10px 20px; border-radius: 8px; display: inline-block;
-            margin: 15px 0; border: 1px dashed #ffcc00; letter-spacing: 1px;
-        }
-        .close-btn {
-            background: #e74c3c; color: #fff; border: none;
-            padding: 12px 35px; font-size: 16px; font-weight: bold;
-            border-radius: 25px; cursor: pointer; margin-top: 20px;
-            box-shadow: 0 4px 10px rgba(231,76,60,0.3);
-        }
+        .back-hub-btn:active { transform: scale(0.96); }
     </style>
 </head>
 <body>
 
     <h2>🎁 تحدي الصناديق الثلاثية الموحد 🎁</h2>
-    <p>اضغط على صندوق المكان اللي إنت متواجد فيه حالياً واكتشف هديتك المخفية!</p>
+    <p>اضغط على صندوق فرع ميدو كاش لتفتحه وتكتشف مفاجأة صاصا المحفوظة لك اليوم!</p>
 
     <div class="chests-grid">
         <!-- الصندوق الأول: نوح ماركت -->
@@ -109,116 +90,33 @@
         </div>
     </div>
 
-    <!-- واجهة عرض النتيجة والأكواد -->
-    <div id="resultOverlay">
-        <div class="result-box">
-            <h3 id="resultTitle" style="font-size: 22px; margin: 0 0 10px 0;">🎉 مبروك كسبت! 🎉</h3>
-            <p id="resultText" style="font-size: 15px; color: #ccc; line-height: 1.6; margin-bottom: 15px;"></p>
-            
-            <div id="codeArea">
-                <p style="font-size: 13px; color: #888; margin-bottom: 5px;">ورّي الكود ده للكاشير واستلم الهدية:</p>
-                <div class="promo-code" id="promoCode">---</div>
-            </div>
-
-            <button class="close-btn" onclick="closeResult()">جرب تاني</button>
-        </div>
-    </div>
+    <button class="back-hub-btn" onclick="window.location.href='index.html'">رجوع للبوابة ⬅️</button>
     <script>
-        const resultOverlay = document.getElementById('resultOverlay');
-        const resultTitle = document.getElementById('resultTitle');
-        const resultText = document.getElementById('resultText');
-        const codeArea = document.getElementById('codeArea');
-        const promoCode = document.getElementById('promoCode');
-
         let isShaking = false;
 
-        // قاعدة بيانات الجوائز الحقيقية والتوجيهية (التسويق التبادلي)
-        const businessData = {
-            noah: {
-                name: "سوبر ماركت نوح",
-                color: "#ffcc00",
-                rewards: [
-                    { text: "خصم 5 جنيه فوري على فاتورة مشترياتك القادمة!", code: "NOAH-BOX5" },
-                    { text: "كيس شيبسي عائلي مجاناً تستلمه من الكاشير!", code: "NOAH-BOXCH" }
-                ],
-                // رسالة ذكية في حالة الخسارة توجه العميل لتجربة محلاتك الأخرى
-                crossText: "صندوق ماركت نوح فارغ الآن.. لكن كابتن صالة El Clasico للبلايستيشن مجهزلك مشروب مجاني هناك لو روحت لعبت دلوقتي! 🎮"
-            },
-            clasico: {
-                name: "بلايستيشن El Clasico",
-                color: "#00bcff",
-                rewards: [
-                    { text: "نصف ساعة إضافية مجانية تماماً على حجزك الحالي!", code: "CLASICO-BOX30" },
-                    { text: "مشروب كانز مجاني تستلمه أثناء اللعب داخل الصالة!", code: "CLASICO-BOXCN" }
-                ],
-                crossText: "صندوق كلاسيكو مقفول حالياً.. لكن محل ميدو كاش عافيك من رسوم تحويلك القادمة لو روحت جربت حظك في صندوقه دلوقتي! 💰"
-            },
-            mido: {
-                name: "ميدو كاش",
-                color: "#00ffcc",
-                rewards: [
-                    { text: "إعفاء كامل من رسوم تحويل الأموال لمرة واحدة!", code: "MIDO-BOXFREE" },
-                    { text: "خصم 10 جنيه على أي إكسسوار موبايل متوفر بالمحل!", code: "MIDO-BOXACC" }
-                ],
-                crossText: "صندوق ميدو كاش مقفول دلوقتي.. بس سوبر ماركت نوح منزلك خصم مالي على الشيبسي والبيبسي لو روحت فتحت صندوقه فوراً! 🧺"
-            }
-        };
-
-        // دالة تفعيل فتح الصندوق بالاهتزاز الميكانيكي
+        // دالة تفعيل فتح الصندوق بالاهتزاز الميكانيكي والتحويل الفوري لبوابة صاصا الموحدة
         function openChest(businessKey) {
             if (isShaking) return;
             isShaking = true;
 
             const targetImg = document.getElementById(`img-${businessKey}`);
-            const config = businessData[businessKey];
 
             // تأثير الأنميشن الحركي للاهتزاز (خفيف ومستقر جداً على أي متصفح)
             targetImg.style.transform = "scale(1.2) rotate(8deg)";
-            setTimeout(() => { targetImg.style.transform = "scale(1.2) rotate(-8deg)"; }, 100);
-            setTimeout(() => { targetImg.style.transform = "scale(1.2) rotate(8deg)"; }, 200);
+            setTimeout(function() { targetImg.style.transform = "scale(1.2) rotate(-8deg)"; }, 100);
+            setTimeout(function() { targetImg.style.transform = "scale(1.2) rotate(8deg)"; }, 200);
             
-            setTimeout(() => {
+            setTimeout(function() {
                 targetImg.style.transform = "scale(1) rotate(0deg)";
-                
-                // --- نظام الأمان الرياضي لنسب الأرباح (25% ربح فقط) ---
-                const roll = Math.floor(Math.random() * 100) + 1;
-                const isWin = roll <= 25; // نسبة الفوز ربع المحاولات لحماية ميزانيتك
-
-                processResult(isWin, config);
                 isShaking = false;
-            }, 500); // فرز النتيجة بعد نصف ثانية من الاهتزاز
-        }
+                
+                // إعادة العميل للبوابة الإلكترونية ليعرف نتيجته الموحدة عند صاصا لمنع تضارب النصوص
+                // قراءة نمط التحكم الافتراضي 50/50 الممرر مسبقاً من البوابة وإعادته مع الزبون
+const urlParams = new URLSearchParams(window.location.search);
+const forcedMode = urlParams.get('mode') || 'lose';
+window.location.href = 'index.html?mode=' + forcedMode;
 
-        function processResult(isWin, config) {
-            if (isWin) {
-                resultTitle.innerText = "🔓 فتح الصندوق بنجاح! 🎉";
-                resultTitle.style.color = config.color;
-                
-                // اختيار جائزة عشوائية مخصصة من مصفوفة المكان الحالي
-                const prize = config.rewards[Math.floor(Math.random() * config.rewards.length)];
-                resultText.innerText = `مبروك! وجدنا داخل صندوق ${config.name}: \n ${prize.text}`;
-                
-                const randomId = Math.floor(1000 + Math.random() * 9000);
-                promoCode.innerText = `${prize.code}-${randomId}`;
-                promoCode.style.color = config.color;
-                promoCode.style.borderColor = config.color;
-                
-                codeArea.style.display = "block";
-            } else {
-                // في حالة الخسارة، نقوم بتشغيل استراتيجية الـ Cross-Marketing وعرض الرسالة التوجيهية
-                resultTitle.innerText = "🔒 الصندوق مغلق.. 🔒";
-                resultTitle.style.color = "#ff4757";
-                resultText.innerText = config.crossText;
-                
-                codeArea.style.display = "none";
-            }
-
-            // إظهار واجهة النتيجة كطبقة علوية فوق الصناديق
-            resultOverlay.style.display = "flex";
-        }
-
-        function closeResult() {
-            resultOverlay.style.display = "none";
+            }, 500); 
         }
     </script>
 </body>

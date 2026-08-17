@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>تحدي النيشان - El Clasico</title>
+    <style>
+        body {
+            margin: 0; padding: 0;
+            background: #0a0d14;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            min-height: 100vh; user-select: none;
+            overflow: hidden; direction: rtl; color: #fff;
+        }
+        h3 { color: #fff; margin: 10px 0 5px 0; text-align: center; }
+        p { color: #8a99ad; margin: 0 0 15px 0; font-size: 13px; text-align: center; }
+        
+        #hud {
+            font-size: 18px; font-weight: bold; color: #00bcff;
+            background: #141923; padding: 8px 25px; border-radius: 30px;
+            margin-bottom: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            border: 1px solid #222d3f;
+        }
+
+        #gameArea {
+            position: relative;
+            width: 320px;
+            height: 360px;
+            background: #2e6f40;
+            border: 2px solid #00bcff;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 8px 20px rgba(0, 188, 255, 0.15);
+        }
+
+        #goal {
+            position: absolute;
+            top: 40px; left: 50%; transform: translateX(-50%);
+            width: 220px; height: 100px;
+            border: 4px solid #fff;
+            border-bottom: none;
+            background: rgba(255,255,255,0.1);
+        }
+
+        #target {
+            position: absolute;
+            width: 40px; height: 40px;
+            background: radial-gradient(circle, #ff4757 40%, #ffffff 40%, #ffffff 70%, #ff4757 70%);
+            border-radius: 50%;
+            top: 70px; left: 140px;
+            transition: left 0.4s ease, top 0.4s ease;
+            box-shadow: 0 0 10px #ff4757;
+        }
+
+        #arrow {
+            position: absolute;
+            bottom: 85px; left: 50%;
+            width: 4px; height: 60px;
+            background: #ffcc00;
+            transform-origin: bottom center;
+            transform: translateX(-50%) rotate(0deg);
+            box-shadow: 0 0 8px #ffcc00;
+        }
+
+        #ball {
+            position: absolute;
+            bottom: 60px; left: 50%; transform: translateX(-50%);
+            width: 50px; height: 50px;
+            background-image: url('ball.png');
+            background-size: contain;
+            background-repeat: no-repeat;
+            z-index: 10;
+            transition: bottom 0.25s cubic-bezier(0.25, 0.46, 0.45, 0.94), left 0.25s cubic-bezier(0.25, 0.46, 0.45, 0.94), transform 0.25s;
+        }
+
+        #endScreen {
+            display: none; position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.9); text-align: center;
+            flex-direction: column; justify-content: center; align-items: center;
+            z-index: 20;
+        }
+        .win-box {
+            background: #141923; padding: 35px 25px; border-radius: 20px;
+            border: 2px solid #00bcff; max-width: 80%;
+        }
+        .restart-btn {
+            background: #00bcff; color: #111; border: none;
+            padding: 12px 35px; font-size: 16px; font-weight: bold;
+            border-radius: 25px; cursor: pointer; margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <h3>🎯 تحدي تصويب النيشان الكروي - El Clasico 🎮</h3>
+    <p>انتظر حتى يشير السهم الأصفر للنيشان الأحمر واضغط على الشاشة فوراً لتسديد الكرة!</p>
+    
+    <div id="hud">الإصابات الناجحة: <span id="hitsText">0</span> / 3</div>
+
+    <div id="gameArea">
+        <div id="goal"></div>
+        <div id="target"></div>
+        <div id="arrow"></div>
+        <div id="ball"></div>
+    </div>
+
+    <button class="back-btn" style="background: rgba(255,255,255,0.05); color: #ff6b6b; border: 1px solid #3d2328; border-radius: 30px; padding: 12px 45px; font-size: 14px; font-weight: bold; cursor: pointer; margin-top: 20px; width: 90%; max-width: 320px;" onclick="window.location.href='index.html'">رجوع للبوابة ⬅️</button>
+
+    <div id="endScreen">
+        <div class="win-box">
+            <h2 style="color:#ff4757; font-size:22px;">⏰ للاسف محاولة خاطئة! ⏰</h2>
+            <p style="font-size:14px; color:#ccc; line-height:1.6;">أخطأت في تصويب الهدف، ولم تجمع الـ 3 إصابات المتتالية المطلوبة.</p>
+            <button class="restart-btn" onclick="window.location.href='index.html'">العودة للرئيسية</button>
+        </div>
+    </div>
+    <script>
+        const target = document.getElementById('target');
+        const arrow = document.getElementById('arrow');
+        const ball = document.getElementById('ball');
+        const gameArea = document.getElementById('gameArea');
+        const hitsText = document.getElementById('hitsText');
+        const endScreen = document.getElementById('endScreen');
+
+        let hits = 0;
+        let angle = 0;
+        let angleDirection = 1; 
+        let isShooting = false;
+        let gameActive = true;
+        let arrowInterval = null;
+
+        var targetXPositions = new Array(70, 110, 140, 185, 210);
+        var targetYPositions = new Array(50, 65, 80);
+
+        function moveTarget() {
+            var randomX = targetXPositions[Math.floor(Math.random() * targetXPositions.length)];
+            var randomY = targetYPositions[Math.floor(Math.random() * targetYPositions.length)];
+            target.style.left = randomX + 'px';
+            target.style.top = randomY + 'px';
+        }
+
+        function updateArrow() {
+            if (!gameActive || isShooting) return;
+
+            angle += angleDirection * 2.5;
+            if (angle >= 50) { angleDirection = -1; }
+            else if (angle <= -50) { angleDirection = 1; }
+
+            arrow.style.transform = "translateX(-50%) rotate(" + angle + "deg)";
+        }
+
+        function shoot(e) {
+            if (!gameActive || isShooting) return;
+            e.preventDefault();
+            isShooting = true;
+
+            var radians = (angle * Math.PI) / 180;
+            var targetY = 75; 
+            var targetX = 160 + (200 * Math.sin(radians));
+
+            ball.style.bottom = (360 - targetY - 25) + 'px';
+            ball.style.left = targetX + 'px';
+            ball.style.transform = "translateX(-50%) scale(0.65) rotate(360deg)";
+
+            setTimeout(function() {
+                checkHit(targetX, targetY);
+            }, 250); 
+        }
+
+        function checkHit(bx, by) {
+            var tx = parseFloat(target.style.left) + 20; 
+            var ty = parseFloat(target.style.top) + 20;
+
+            var distance = Math.sqrt(Math.pow(bx - tx, 2) + Math.pow((360 - parseFloat(ball.style.bottom) - 25) - ty, 2));
+
+            if (distance <= 35) {
+                hits++;
+                hitsText.innerText = hits;
+                target.style.background = "#2cc36b"; 
+                setTimeout(function() { target.style.background = "radial-gradient(circle, #ff4757 40%, #ffffff 40%, #ffffff 70%, #ff4757 70%)"; }, 200);
+            } else {
+                target.style.background = "#d9534f"; 
+                setTimeout(function() { target.style.background = "radial-gradient(circle, #ff4757 40%, #ffffff 40%, #ffffff 70%, #ff4757 70%)"; }, 200);
+                
+                // عقوبة الإخفاق: إنهاء اللعبة كخسارة فوراً لتصعيب التحدي
+                gameActive = false;
+                clearInterval(arrowInterval);
+                endScreen.style.display = 'flex';
+                return;
+            }
+
+            if (hits >= 3) {
+                gameActive = false;
+                clearInterval(arrowInterval);
+                // التحويل التلقائي ليعرف العميل مكسب ميدو الموحد من البوابة
+                setTimeout(function() {
+                    window.location.href = 'index.html?mode=win';
+                }, 500);
+            } else {
+                setTimeout(function() {
+                    ball.style.bottom = "60px";
+                    ball.style.left = "50%";
+                    ball.style.transform = "translateX(-50%) scale(1) rotate(0deg)";
+                    moveTarget();
+                    isShooting = false;
+                }, 400);
+            }
+        }
+
+        window.addEventListener('mousedown', shoot);
+        window.addEventListener('touchstart', shoot, { passive: false });
+
+        moveTarget();
+        arrowInterval = setInterval(updateArrow, 16);
+    </script>
+</body>
+</html>

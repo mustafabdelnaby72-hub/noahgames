@@ -5,190 +5,158 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>ضربات جزاء El Clasico</title>
     <style>
-        body { margin: 0; overflow: hidden; background: #1e4620; font-family: 'Segoe UI', Arial, sans-serif; touch-action: none; user-select: none; }
-        canvas { display: block; background: #2e6f40; }
+        body { margin: 0; overflow: hidden; background: #0a0d14; font-family: 'Segoe UI', Arial, sans-serif; touch-action: none; user-select: none; }
+        canvas { display: block; background: #1e4620; margin: 0 auto; box-shadow: 0 0 20px rgba(0,0,0,0.5); }
         
-        /* لوحة العدادات العلوية */
+        /* لوحة العدادات العلوية المحدثة نيون */
         #ui { 
             position: absolute; top: 15px; left: 50%; transform: translateX(-50%);
-            font-size: 18px; font-weight: bold; color: #fff; pointer-events: none; 
-            background: rgba(0, 0, 0, 0.7); padding: 8px 20px; border-radius: 30px;
-            text-align: center; width: 85%; max-width: 320px; box-shadow: 0 4px 10px rgba(0,0,0,0.3);
-            display: flex; justify-content: space-around; direction: rtl;
+            font-size: 16px; font-weight: bold; color: #fff; pointer-events: none; 
+            background: rgba(20, 25, 35, 0.85); padding: 8px 20px; border-radius: 30px;
+            text-align: center; width: 85%; max-width: 320px; box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+            display: flex; justify-content: space-around; direction: rtl; border: 1px solid #222d3f;
         }
-        .ui-counter { font-size: 20px; color: #00bcff; }
+        .ui-counter { font-size: 18px; color: #00bcff; font-weight: 800; }
         .ui-danger { color: #e74c3c; }
 
-        /* شاشة نهاية التحدي */
+        /* زر الرجوع للبوابة */
+        .back-btn {
+            position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%);
+            background: rgba(255,255,255,0.05); color: #ff6b6b; border: 1px solid #3d2328;
+            border-radius: 30px; padding: 10px 40px; font-size: 13px; font-weight: bold;
+            cursor: pointer; text-align: center; z-index: 50; width: 80%; max-width: 260px;
+        }
+
+        /* شاشة الخسارة المنبثقة عند ضياع الكرات */
         #endScreen {
             display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0, 0, 0, 0.9); color: white; text-align: center;
-            flex-direction: column; justify-content: center; align-items: center; z-index: 10;
+            background: rgba(0, 0, 0, 0.92); color: white; text-align: center;
+            flex-direction: column; justify-content: center; align-items: center; z-index: 100;
         }
         .win-box {
-            background: #111116; padding: 35px 25px; border-radius: 20px;
-            border: 2px solid #00bcff; max-width: 80%; box-shadow: 0 0 25px rgba(0, 188, 255, 0.4);
-            direction: rtl;
-        }
-        .promo-code {
-            font-size: 28px; font-weight: bold; color: #00bcff; background: #222;
-            padding: 10px 20px; border-radius: 8px; display: inline-block;
-            margin: 15px 0; border: 2px dashed #00bcff; letter-spacing: 1px;
+            background: #141923; padding: 35px 25px; border-radius: 20px;
+            border: 2px solid #00bcff; max-width: 80%; width: 290px;
         }
         .restart-btn {
             background: #00bcff; color: #111; border: none; padding: 12px 35px;
-            font-size: 18px; font-weight: bold; border-radius: 50px; cursor: pointer; margin-top: 15px;
+            font-size: 16px; font-weight: bold; border-radius: 50px; cursor: pointer; margin-top: 20px;
         }
     </style>
 </head>
 <body>
 
     <div id="ui">
-        <div>الأهداف: <span id="goals" class="ui-counter">0</span></div>
+        <div>الأهداف: <span id="goals" class="ui-counter">0</span> / 3</div>
         <div>المحاولات: <span id="shots" class="ui-counter ui-danger">5</span></div>
     </div>
     
     <canvas id="gameCanvas"></canvas>
 
+    <button class="back-btn" onclick="window.location.href='index.html'">رجوع للبوابة ⬅️</button>
+
     <div id="endScreen">
         <div class="win-box">
-            <h2 id="endTitle">🎉 انتهت اللعبة! 🎉</h2>
-            <p id="rewardText" style="font-size: 16px; line-height: 1.6; color: #ccc;"></p>
-            <div id="codeContainer" style="display:none;">
-                <p style="margin-bottom: 5px;">صوّر الشاشة وورّي الكود للكاشير في El Clasico:</p>
-                <div class="promo-code" id="promoCode">---</div>
-            </div>
-            <br>
+            <h2 style="color:#e74c3c; font-size:22px;">😞 هارد لك يا كابتن 😞</h2>
+            <p style="font-size:14px; color:#cbd5e1; line-height:1.6; margin-top:10px;">انتهت المحاولات الخمس دون إحراز 3 أهداف في مرمى كلاسيكو.</p>
             <button class="restart-btn" onclick="window.location.href='index.html'">العودة للرئيسية</button>
         </div>
     </div>
-
     <script>
-        const canvas = document.getElementById('gameCanvas');
-        const ctx = canvas.getContext('2d');
-        const goalsElement = document.getElementById('goals');
-        const shotsElement = document.getElementById('shots');
-        const endScreen = document.getElementById('endScreen');
-        const rewardTextElement = document.getElementById('rewardText');
-        const codeContainer = document.getElementById('codeContainer');
-        const promoCodeElement = document.getElementById('promoCode');
-        const endTitleElement = document.getElementById('endTitle');
+        var canvas = document.getElementById('gameCanvas');
+        var ctx = canvas.getContext('2d');
+        var goalsElement = document.getElementById('goals');
+        var shotsElement = document.getElementById('shots');
+        var endScreen = document.getElementById('endScreen');
 
-        canvas.width = window.innerWidth;
+        // تحديد الأبعاد أوتوماتيكياً لتناسب الموبايل بشكل محكوم وتطبيق أندرويد
+        canvas.width = window.innerWidth > 450 ? 360 : window.innerWidth;
         canvas.height = window.innerHeight;
 
-        let goals = 0;
-        let shotsLeft = 5;
-        let gameActive = true;
+        var goals = 0;
+        var shotsLeft = 5;
+        var gameActive = true;
 
-        // التحميل المسبق للصور في ذاكرة المتصفح (Preloading المستقر)
-        // تحتاج لتوفير صورتين في مجلد المشروع: 'keeper.png' (الحارس أو اللوجو الخاص بك) و 'ball.png' (الكرة)
-        const keeperImg = new Image(); keeperImg.src = 'keeper.png';
-        const ballImg = new Image(); ballImg.src = 'ball.png';
+        // تحميل الصور الفنية المحلية المتوفرة لديك بالفولدر مسبقاً لضمان عدم الحظر
+        var keeperImg = new Image(); keeperImg.src = 'keeper.png';
+        var ballImg = new Image(); ballImg.src = 'ball.png';
 
-        // إحداثيات المرمى الثابتة هندسياً وتتوسط الشاشة
-        const goalNet = { x: canvas.width / 2 - 120, y: 100, width: 240, height: 90 };
+        // إحداثيات وهندسة المرمى وحارس المرمى والكرة
+        var goalNet = { x: canvas.width / 2 - 110, y: 110, width: 220, height: 85 };
+        var keeper = { x: canvas.width / 2 - 30, y: 130, width: 60, height: 60, speed: 3.8 };
+        var ball = { x: canvas.width / 2 - 22, y: canvas.height - 140, width: 44, height: 44, speedY: 0, isShot: false };
 
-        // كائن حارس المرمى وسرعته الابتدائية
-        const keeper = { x: canvas.width / 2 - 35, y: 125, width: 70, height: 65, speed: 4 };
-
-        // كائن الكرة ويتموضع أسفل الشاشة للموبايل
-        const ball = { 
-            x: canvas.width / 2 - 25, 
-            y: canvas.height - 140, 
-            width: 50, height: 50, 
-            speedY: 0, 
-            isShot: false 
-        };
-        // دالة تسديد وانطلاق الكرة عند الضغط على الشاشة
         function shootBall() {
             if (!gameActive || ball.isShot) return;
-            ball.speedY = -14; // سرعة حركة المقذوف للأعلى نحو المرمى
+            ball.speedY = -14; // سرعة انطلاق الكرة للأعلى نحو شباك الحارس
             ball.isShot = true;
         }
 
-        // ربط أحداث الإدخال المشتركة للمشروع ليعمل على الكمبيوتر والموبايل معاً
+        // ربط الأحداث بشكل قياسي ومستقر للموبايل والكمبيوتر
         window.addEventListener('mousedown', shootBall);
-        window.addEventListener('touchstart', (e) => { 
-            e.preventDefault(); // منع السلوك الافتراضي لضمان سرعة الاستجابة باللمس
-            shootBall(); 
-        }, { passive: false });
+        window.addEventListener('touchstart', function(e) { e.preventDefault(); shootBall(); }, { passive: false });
 
         function resetBall() {
-            ball.x = canvas.width / 2 - 25;
+            ball.x = canvas.width / 2 - 22;
             ball.y = canvas.height - 140;
             ball.speedY = 0;
             ball.isShot = false;
         }
 
-        function endGame() {
-            gameActive = false;
-            
+        function checkGameStatus() {
+            // شرط الفوز بالتحدي الكروي الموحد: تجميع 3 أهداف يحوله للبوابة فورا لفك شفرة مكسب ميدو
             if (goals >= 3) {
-                endTitleElement.innerText = "⚽ مبروك يا كابتن! 🎉";
-                rewardTextElement.innerText = `عاش يا بطل، أحرزت ${goals} أهداف من أصل 5! كسبت نصف ساعة إضافية مجانية في صالة El Clasico.`;
-                const randomNum = Math.floor(1000 + Math.random() * 9000);
-                promoCodeElement.innerText = `CLASICO-${randomNum}`;
-                codeContainer.style.display = "block";
-            } else {
-                endTitleElement.innerText = "😞 هارد لك يا كابتن 😞";
-                rewardTextElement.innerText = `أحرزت ${goals} أهداف فقط. محتاج تسجل 3 أهداف على الأقل علشان تفوز بالهدية.`;
-                codeContainer.style.display = "none";
+                gameActive = false;
+                setTimeout(function() {
+                    window.location.href = 'index.html?mode=win';
+                }, 500);
+                return;
             }
 
-            endScreen.style.display = "flex";
+            // شرط الخسارة: إذا انتهت الكرات الـ 5 ولم يجمع 3 أهداف تظهر شاشة الإخفاق
+            if (shotsLeft <= 0 && goals < 3) {
+                gameActive = false;
+                endScreen.style.display = "flex";
+            }
         }
 
-        function restartGame() {
-            goals = 0;
-            shotsLeft = 5;
-            goalsElement.innerText = goals;
-            shotsElement.innerText = shotsLeft;
-            resetBall();
-            endScreen.style.display = "none";
-            gameActive = true;
-            update();
-        }
-
-        // حلقة التحديث والرسم المستمر المستقرة (Game Loop)
-        function update() {
+        // محرك الدوران والتحديث المستمر والـ Physics النقي الخفيف
+        function updatePhysicsLoop() {
             if (!gameActive) return;
 
-            // تنظيف الإطار السابق
             ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-            // 1. رسم تخطيط منطقة الـ 18 البيضاء البسيطة لملعب كرة القدم
-            ctx.strokeStyle = "rgba(255,255,255,0.4)";
-            ctx.lineWidth = 3;
-            ctx.strokeRect(canvas.width / 2 - 150, 70, 300, 220); // خط منطقة الجزاء
+            // 1. رسم خطوط منطقة الـ 18 البيضاء البسيطة للملعب
+            ctx.strokeStyle = "rgba(255,255,255,0.25)";
+            ctx.lineWidth = 2;
+            ctx.strokeRect(canvas.width / 2 - 140, 80, 280, 200); 
             
-            // 2. رسم خلفية المرمى والشبكة
-            ctx.fillStyle = "rgba(255,255,255,0.15)";
+            // 2. رسم المرمى والشبكة الخلفية
+            ctx.fillStyle = "rgba(255,255,255,0.08)";
             ctx.fillRect(goalNet.x, goalNet.y, goalNet.width, goalNet.height);
             ctx.strokeStyle = "#ffffff";
-            ctx.lineWidth = 5;
+            ctx.lineWidth = 4;
             ctx.strokeRect(goalNet.x, goalNet.y, goalNet.width, goalNet.height);
 
-            // 3. تحديث حركة الحارس الارتدادية آلياً يميناً ويساراً داخل المرمى
+            // 3. تحديث حركة الحارس الارتدادية يميناً ويساراً آلياً داخل القائمين
             keeper.x += keeper.speed;
             if (keeper.x < goalNet.x || keeper.x + keeper.width > goalNet.x + goalNet.width) {
-                keeper.speed = -keeper.speed; // عكس اتجاه الحركة فورا عند ملامسة القائمين
+                keeper.speed = -keeper.speed; // عكس اتجاه الحركة فوراً
             }
-            // رسم صورة الحارس
             ctx.drawImage(keeperImg, keeper.x, keeper.y, keeper.width, keeper.height);
 
-            // 4. معالجة طيران الكرة وتصادمها
+            // 4. معالجة طيران ركلة الكرة واكتشاف التصادم
             if (ball.isShot) {
                 ball.y += ball.speedY;
 
-                // فحص تصادم الكرة مع جسم الحارس (حالة الصد والضياع)
+                // أ) فحص ملامسة الكرة لجسم الحارس (حالة الصد والضياع)
                 if (ball.y < keeper.y + keeper.height && ball.y + ball.height > keeper.y &&
                     ball.x + ball.width > keeper.x && ball.x < keeper.x + keeper.width) {
                     shotsLeft--;
                     shotsElement.innerText = shotsLeft;
                     resetBall();
+                    checkGameStatus();
                 }
-                // فحص دخول الكرة المرمى بنجاح (حالة الهدف الاستراتيجي)
+                // ب) فحص دخول الكرة شباك المرمى بنجاح (حالة الهدف الاستراتيجي GOAL!)
                 else if (ball.y < goalNet.y + goalNet.height) {
                     if (ball.x > goalNet.x && ball.x + ball.width < goalNet.x + goalNet.width) {
                         goals++;
@@ -197,29 +165,25 @@
                     shotsLeft--;
                     shotsElement.innerText = shotsLeft;
                     resetBall();
+                    checkGameStatus();
                 }
             }
 
-            // رسم صورة كرة القدم
             ctx.drawImage(ballImg, ball.x, ball.y, ball.width, ball.height);
 
-            // فحص انتهاء المحاولات الخمس لتشغيل واجهة النهاية
-            if (shotsLeft <= 0) {
-                endGame();
-                return;
+            if (gameActive) {
+                requestAnimationFrame(updatePhysicsLoop);
             }
-
-            requestAnimationFrame(update);
         }
 
-        // تشغيل المحرك الفعلي فور بدء تحميل الكود
-        update();
+        // إيقاظ المحرك الفعلي فور بدء تحميل الكود
+        updatePhysicsLoop();
 
-        // إعادة ضبط وتوسيط الأبعاد آلياً في حال تغير حجم الشاشة أو تدوير الهاتف
-        window.addEventListener('resize', () => {
-            canvas.width = window.innerWidth;
+        // إعادة ضبط وتوسيط الأبعاد تلقائياً عند تدوير الهاتف أو تغيير حجم الشاشة لضمان الاستقرار
+        window.addEventListener('resize', function() {
+            canvas.width = window.innerWidth > 450 ? 360 : window.innerWidth;
             canvas.height = window.innerHeight;
-            goalNet.x = canvas.width / 2 - 120;
+            goalNet.x = canvas.width / 2 - 110;
             resetBall();
         });
     </script>

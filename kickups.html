@@ -17,7 +17,6 @@
         h3 { color: #fff; margin: 10px 0 5px 0; text-align: center; }
         p { color: #8a99ad; margin: 0 0 15px 0; font-size: 13px; text-align: center; }
         
-        /* عداد النقاط العلوي */
         #hud {
             font-size: 20px; font-weight: bold; color: #00bcff;
             background: #141923; padding: 8px 30px; border-radius: 30px;
@@ -25,25 +24,22 @@
             border: 1px solid #222d3f;
         }
 
-        /* حاوية الملعب الثابتة والمؤمنة ضد التهنيج */
         #gameArea {
             position: relative;
             width: 320px;
             height: 380px;
-            background: #1e4620; /* لون أخضر للملعب */
+            background: #1e4620; 
             border: 3px solid #00bcff;
             border-radius: 16px;
             overflow: hidden;
             box-shadow: 0 8px 20px rgba(0, 188, 255, 0.15);
         }
 
-        /* كائن كرة القدم التفاعلي */
         #football {
             position: absolute;
             width: 55px;
             height: 55px;
             cursor: pointer;
-            /* استخدام صورة الكرة المتوفرة عندك بالفعل بالفولدر */
             background-image: url('ball.png');
             background-size: contain;
             background-repeat: no-repeat;
@@ -51,7 +47,6 @@
             transition: transform 0.05s ease;
         }
 
-        /* واجهة شاشة النهاية المنبثقة */
         #endScreen {
             display: none; position: absolute;
             top: 0; left: 0; width: 100%; height: 100%;
@@ -64,11 +59,6 @@
             border: 2px solid #00bcff; max-width: 80%;
             box-shadow: 0 0 20px rgba(0, 188, 255, 0.2);
         }
-        .promo-code {
-            font-size: 26px; font-weight: bold; color: #00bcff; background: #111;
-            padding: 10px 20px; border-radius: 8px; display: inline-block;
-            margin: 15px 0; border: 1px dashed #00bcff;
-        }
         .restart-btn {
             background: #00bcff; color: #111; border: none;
             padding: 12px 35px; font-size: 16px; font-weight: bold;
@@ -79,7 +69,7 @@
 <body>
 
     <h3>⚽ تحدي تنطيط الكرة - El Clasico 🎮</h3>
-    <p>انقر فوق الكرة بسرعة للحفاظ عليها في الهواء وجرب مهاراتك!</p>
+    <p>انقر فوق الكرة بسرعة للحفاظ عليها في الهواء وجرب مهاراتك الكروية!</p>
     
     <div id="hud">اللمسات المتتالية: <span id="scoreText">0</span> / 8</div>
 
@@ -87,15 +77,12 @@
         <div id="football"></div>
     </div>
 
+    <button class="back-btn" style="background: rgba(255,255,255,0.05); color: #ff6b6b; border: 1px solid #3d2328; border-radius: 30px; padding: 12px 45px; font-size: 14px; font-weight: bold; cursor: pointer; margin-top: 20px; width: 90%; max-width: 320px;" onclick="window.location.href='index.html'">رجوع للبوابة ⬅️</button>
+
     <div id="endScreen">
         <div class="win-box">
-            <h2 id="endTitle">🎉 انتهت المحاولة! 🎉</h2>
-            <p id="endMessage"></p>
-            <div id="codeContainer" style="display:none;">
-                <p>صوّر الشاشة وورّي الكود للكاشير في El Clasico:</p>
-                <div class="promo-code" id="promoCode">---</div>
-            </div>
-            <br>
+            <h2 style="color:#e74c3c; font-size:22px;">💥 سقطت الكرة على الأرض! 💥</h2>
+            <p id="endMessage" style="font-size:14px; color:#ccc; line-height:1.6;"></p>
             <button class="restart-btn" onclick="window.location.href='index.html'">العودة للرئيسية</button>
         </div>
     </div>
@@ -104,46 +91,37 @@
         const football = document.getElementById('football');
         const scoreText = document.getElementById('scoreText');
         const endScreen = document.getElementById('endScreen');
-        const endTitle = document.getElementById('endTitle');
         const endMessage = document.getElementById('endMessage');
-        const codeContainer = document.getElementById('codeContainer');
-        const promoCode = document.getElementById('promoCode');
 
-        // إعدادات أبعاد الحركة لداخل الملعب فقط
         const areaWidth = 320;
         const areaHeight = 380;
         const ballSize = 55;
 
-        // متغيرات الفيزياء النقيّة والمستقرة جداً على المتصفح
         let ballX = areaWidth / 2 - ballSize / 2;
-        let ballY = 50; // تبدأ الكرة من الأعلى قليلاً في البداية
+        let ballY = 50; 
         let speedX = 0;
         let speedY = 0;
-        const gravity = 0.25; // قوة الجاذبية التلقائية للسقوط
+        const gravity = 0.25; 
         
         let score = 0;
         let gameActive = true;
         let gameLoopInterval = null;
 
-        // دالة تحديث موضع الكرة بالملعب في ميموري الهاتف
         function initBallPosition() {
             football.style.left = ballX + 'px';
             football.style.top = ballY + 'px';
         }
 
-        // المحرك الرئيسي الخفيف (يعمل لتحديث الجاذبية باستمرار)
         function updatePhysics() {
             if (!gameActive) return;
 
-            // تطبيق الجاذبية وتحديث الإحداثيات العمودية والأفقية
             speedY += gravity;
             ballY += speedY;
             ballX += speedX;
 
-            // حماية ارتداد الكرة من الحواف الجانبية (يمين ويسار الملعب)
             if (ballX <= 0) {
                 ballX = 0;
-                speedX = -speedX * 0.7; // ارتداد ميكانيكي ناعم
+                speedX = -speedX * 0.7; 
             } else if (ballX >= areaWidth - ballSize) {
                 ballX = areaWidth - ballSize;
                 speedX = -speedX * 0.7;
@@ -151,42 +129,33 @@
 
             initBallPosition();
 
-            // فحص ملامسة الكرة للأرض (شرط السقوط والخسارة)
             if (ballY >= areaHeight - ballSize) {
                 endGame(false);
             }
         }
 
-        // منطق نقر وركل الكرة بإصبع الزبون للأعلى
         function kickBall(e) {
             if (!gameActive) return;
-            e.preventDefault(); // إلغاء السلوك الافتراضي للموبايل لضمان السرعة
+            e.preventDefault(); 
 
-            // حساب المسافة لمعرفة مكان ملامسة ركلة الإصبع للكرة (لإعطائها حركة أفقية ذكية)
             const rect = football.getBoundingClientRect();
-            const clickX = (e.touches ? e.touches[0].clientX : e.clientX) - rect.left;
+            const clientX = e.touches ? e.touches.clientX : e.clientX;
+            const clickX = clientX - rect.left;
 
-            // قوة الدفع العكسية للأعلى (Velocity) للتغلب على الجاذبية
             speedY = -6.5;
-            
-            // إعطاء الكرة انحرافاً أفقياً بناءً على مكان نقر العميل (يمين أو يسار سنتر الكرة)
             speedX = (clickX - ballSize / 2) * 0.15;
 
-            // زيادة السكور وتحديث العداد الفوري
             score++;
             scoreText.innerText = score;
 
-            // تأثير بصري خفيف كأنه ركلة مادية للكرة
             football.style.transform = "scale(0.85)";
-            setTimeout(() => { football.style.transform = "scale(1)"; }, 50);
+            setTimeout(function() { football.style.transform = "scale(1)"; }, 50);
 
-            // شرط الفوز بالتحدي الكروي: تجميع 8 لمسات متتالية في الهواء بنجاح
             if (score >= 8) {
                 endGame(true);
             }
         }
 
-        // ربط أحداث النقرات بشكل آمن ومغلف للكمبيوتر والهاتف معاً
         football.addEventListener('mousedown', kickBall);
         football.addEventListener('touchstart', kickBall, { passive: false });
 
@@ -195,21 +164,14 @@
             clearInterval(gameLoopInterval);
 
             if (isWin) {
-                endTitle.innerText = "🏆 فنان تنطيط الملاعب! 🏆";
-                endMessage.innerText = `عاش يا كابتن، نجحت في تنطيط الكرة ${score} مرات متتالية بدون سقوط! وكسبت الجائزة الفورية.`;
-                const randomNum = Math.floor(1000 + Math.random() * 9000);
-                promoCode.innerText = `CLASICO-KCK-${randomNum}`;
-                codeContainer.style.display = 'block';
-            } else {
-                endTitle.innerText = "💥 سقطت الكرة على الأرض! 💥";
-                endMessage.innerText = `للأسف لمست الكرة الأرض بعد اللمسة رقم (${score}). محتاج تنططها 8 مرات بدون سقوط للفوز بالهدية.`;
-                codeContainer.style.display = 'none';
+    setTimeout(function() { window.location.href = 'index.html?mode=win'; }, 500);
+} else {
+    window.location.href = 'index.html?mode=lose';
+                endMessage.innerText = "للأسف لمست الكرة الأرض بعد اللمسة رقم (" + score + "). محتاج تنططها 8 مرات بدون سقوط للفوز بالهدية موجهة لميدو.";
+                endScreen.style.display = 'flex';
             }
-
-            endScreen.style.display = 'flex';
         }
 
-        // تهيئة اللعبة وبدء تشغيل الـ Loop المستقر كل 16 مللي ثانية (60 FPS)
         initBallPosition();
         gameLoopInterval = setInterval(updatePhysics, 16);
     </script>
